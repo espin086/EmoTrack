@@ -3,12 +3,14 @@ Unit tests for the ONNX emotion detection model.
 
 Run with: pytest tests/test_model.py -v
 """
+
 import os
 import pytest
 import numpy as np
 
-
-MODEL_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "emotion_model.onnx")
+MODEL_PATH = os.path.join(
+    os.path.dirname(__file__), "..", "models", "emotion_model.onnx"
+)
 EXPECTED_EMOTIONS = ["ANGRY", "DISGUSTED", "FEAR", "HAPPY", "SAD", "SURPRISED", "CALM"]
 
 
@@ -37,12 +39,14 @@ class TestModelLoading:
     def test_model_loads_with_onnxruntime(self):
         """Test that the model loads successfully via onnxruntime"""
         import onnxruntime as ort
+
         session = ort.InferenceSession(MODEL_PATH)
         assert session is not None
 
     def test_model_has_correct_input_name(self):
         """Test that the model expects 'input' as the input name"""
         import onnxruntime as ort
+
         session = ort.InferenceSession(MODEL_PATH)
         input_names = [inp.name for inp in session.get_inputs()]
         assert "input" in input_names
@@ -50,6 +54,7 @@ class TestModelLoading:
     def test_model_has_correct_output_name(self):
         """Test that the model produces 'output' as the output name"""
         import onnxruntime as ort
+
         session = ort.InferenceSession(MODEL_PATH)
         output_names = [out.name for out in session.get_outputs()]
         assert "output" in output_names
@@ -57,6 +62,7 @@ class TestModelLoading:
     def test_model_input_shape(self):
         """Test that the model expects the right input shape"""
         import onnxruntime as ort
+
         session = ort.InferenceSession(MODEL_PATH)
         input_shape = session.get_inputs()[0].shape
         # Should be (batch, 1, 48, 48) — batch may be dynamic
@@ -72,6 +78,7 @@ class TestModelInference:
     @pytest.fixture
     def session(self):
         import onnxruntime as ort
+
         return ort.InferenceSession(MODEL_PATH)
 
     def test_model_output_shape(self, session):
@@ -128,27 +135,32 @@ class TestEmotionLabels:
     def test_emotion_labels_imported(self):
         """Test that EMOTION_LABELS can be imported from facial_analysis"""
         from logic.facial_analysis import EMOTION_LABELS
+
         assert EMOTION_LABELS is not None
 
     def test_emotion_labels_count(self):
         """Test that there are exactly 7 emotion labels"""
         from logic.facial_analysis import EMOTION_LABELS
+
         assert len(EMOTION_LABELS) == 7
 
     def test_emotion_labels_match_expected(self):
         """Test that emotion labels match expected set"""
         from logic.facial_analysis import EMOTION_LABELS
+
         assert set(EMOTION_LABELS) == set(EXPECTED_EMOTIONS)
 
     def test_emotion_labels_are_uppercase(self):
         """Test that all emotion labels are uppercase"""
         from logic.facial_analysis import EMOTION_LABELS
+
         for label in EMOTION_LABELS:
             assert label == label.upper(), f"Label '{label}' is not uppercase"
 
     def test_emotion_labels_are_strings(self):
         """Test that all emotion labels are strings"""
         from logic.facial_analysis import EMOTION_LABELS
+
         for label in EMOTION_LABELS:
             assert isinstance(label, str)
 
@@ -159,13 +171,18 @@ class TestCreateModelScript:
 
     def test_create_model_script_exists(self):
         """Test that create_model.py exists"""
-        script_path = os.path.join(os.path.dirname(__file__), "..", "models", "create_model.py")
+        script_path = os.path.join(
+            os.path.dirname(__file__), "..", "models", "create_model.py"
+        )
         assert os.path.exists(script_path)
 
     def test_create_model_importable(self):
         """Test that create_model module can be imported"""
         import importlib.util
-        script_path = os.path.join(os.path.dirname(__file__), "..", "models", "create_model.py")
+
+        script_path = os.path.join(
+            os.path.dirname(__file__), "..", "models", "create_model.py"
+        )
         spec = importlib.util.spec_from_file_location("create_model", script_path)
         module = importlib.util.module_from_spec(spec)
         # Just verify it's importable, don't execute
@@ -174,7 +191,10 @@ class TestCreateModelScript:
     def test_model_path_constant(self):
         """Test that MODEL_PATH in create_model points to correct location"""
         import importlib.util
-        script_path = os.path.join(os.path.dirname(__file__), "..", "models", "create_model.py")
+
+        script_path = os.path.join(
+            os.path.dirname(__file__), "..", "models", "create_model.py"
+        )
         spec = importlib.util.spec_from_file_location("create_model", script_path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

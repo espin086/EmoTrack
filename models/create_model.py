@@ -28,7 +28,9 @@ def create_onnx_model():
         import torch
         import torch.nn as nn
     except ImportError:
-        print("PyTorch is required to create the model. Install with: pip install torch")
+        print(
+            "PyTorch is required to create the model. Install with: pip install torch"
+        )
         return False
 
     class EmotionCNN(nn.Module):

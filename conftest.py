@@ -1,6 +1,10 @@
 """
 Shared pytest fixtures for EmoTrack tests
 """
+
+# pytest idioms: fixtures reference other fixtures by name; lazy imports.
+# pylint: disable=import-outside-toplevel,redefined-outer-name
+
 import os
 import sqlite3
 import tempfile
@@ -67,8 +71,7 @@ def populated_test_db(test_db: sqlite3.Connection) -> sqlite3.Connection:
     ]
 
     test_db.executemany(
-        "INSERT INTO emotions (timestamp, emotion) VALUES (?, ?)",
-        emotions_data
+        "INSERT INTO emotions (timestamp, emotion) VALUES (?, ?)", emotions_data
     )
     test_db.commit()
 
@@ -83,8 +86,9 @@ def api_client(test_db_path: str, monkeypatch) -> TestClient:
 
     # Clear any previously imported modules to force reimport with new env
     import sys
-    if 'backend.app' in sys.modules:
-        del sys.modules['backend.app']
+
+    if "backend.app" in sys.modules:
+        del sys.modules["backend.app"]
 
     # Import app after setting environment variable
     from backend.app import app
@@ -124,6 +128,7 @@ def sample_jpeg_bytes():
 def mock_model_prediction():
     """Mock ONNX model prediction for emotion detection (HAPPY)"""
     import numpy as np
+
     output = np.zeros((1, 7), dtype=np.float32)
     output[0, 3] = 0.95  # HAPPY is index 3
     return [output]
@@ -139,6 +144,7 @@ def mock_no_face_detection():
 def mock_face_detected():
     """Mock face cascade returning a detected face region"""
     import numpy as np
+
     return np.array([[25, 25, 50, 50]])  # x, y, w, h
 
 

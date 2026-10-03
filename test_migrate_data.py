@@ -5,6 +5,10 @@ Run with: pytest test_migrate_data.py -v
 
 Note: These tests change the current working directory to test the migration
 """
+
+# pytest idioms: fixtures used for side effects, imports after chdir.
+# pylint: disable=import-outside-toplevel,unused-argument
+
 import os
 import sqlite3
 import tempfile
@@ -59,7 +63,7 @@ class TestMigrateDatabase:
                 ]
                 cursor.executemany(
                     "INSERT INTO emotions (timestamp, emotion) VALUES (?, ?)",
-                    sample_data
+                    sample_data,
                 )
             else:
                 sample_data = [
@@ -100,6 +104,7 @@ class TestMigrateDatabase:
         shutil.copy("emotions.db", "data/emotions.db")
 
         from migrate_data import migrate_database
+
         migrate_database()
 
         captured = capsys.readouterr()
@@ -151,6 +156,7 @@ class TestMigrateDatabase:
         conn.close()
 
         from migrate_data import migrate_database
+
         migrate_database()
 
         # Get migrated data
@@ -205,10 +211,11 @@ class TestMigrateDatabase:
     def test_migrate_error_handling(self, isolated_dir, capsys):
         """Test error handling during migration"""
         # Create a corrupted database
-        with open("emotions.db", "w") as f:
+        with open("emotions.db", "w", encoding="utf-8") as f:
             f.write("This is not a valid SQLite database")
 
         from migrate_data import migrate_database
+
         migrate_database()
 
         captured = capsys.readouterr()
@@ -239,6 +246,7 @@ class TestMigrateDatabase:
 
         # Insert 1000 records
         import time
+
         base_time = time.time()
         emotions = ["HAPPY", "SAD", "ANGRY", "SURPRISED", "CALM"]
         data = [(base_time + i, emotions[i % len(emotions)]) for i in range(1000)]
@@ -247,6 +255,7 @@ class TestMigrateDatabase:
         conn.close()
 
         from migrate_data import migrate_database
+
         migrate_database()
 
         # Verify all records migrated
@@ -276,13 +285,14 @@ class TestMigrateDatabase:
         special_data = [
             (1638360000.0, "HAPPY"),
             (1638360060.0, "test'quote"),
-            (1638360120.0, "test\"doublequote"),
+            (1638360120.0, 'test"doublequote'),
         ]
         cursor.executemany("INSERT INTO emotions VALUES (?, ?)", special_data)
         conn.commit()
         conn.close()
 
         from migrate_data import migrate_database
+
         migrate_database()
 
         # Verify data with special characters migrated correctly
@@ -293,12 +303,10 @@ class TestMigrateDatabase:
         conn.close()
 
         assert "test'quote" in emotions
-        assert "test\"doublequote" in emotions
+        assert 'test"doublequote' in emotions
 
     def test_migrate_preserves_timestamps(self, isolated_dir):
         """Test that timestamps are preserved accurately"""
-        import time
-
         # Create database with precise timestamps
         conn = sqlite3.connect("emotions.db")
         cursor = conn.cursor()
@@ -320,6 +328,7 @@ class TestMigrateDatabase:
         conn.close()
 
         from migrate_data import migrate_database
+
         migrate_database()
 
         # Verify timestamps preserved

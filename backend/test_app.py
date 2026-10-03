@@ -3,6 +3,7 @@ Comprehensive pytest tests for EmoTrack Backend API
 
 Run with: pytest backend/test_app.py -v
 """
+
 import io
 import json
 import time
@@ -37,6 +38,7 @@ class TestHealthCheck:
 
     def test_health_check_with_broken_db(self, api_client, monkeypatch):
         """Test health check with database connection failure"""
+
         def mock_broken_db():
             raise Exception("Database connection failed")
 
@@ -110,7 +112,7 @@ class TestEmotionBatch:
             "emotions": [
                 {"timestamp": time.time(), "emotion": "HAPPY"},
                 {"timestamp": time.time() + 1, "emotion": "SAD"},
-                {"timestamp": time.time() + 2, "emotion": "ANGRY"}
+                {"timestamp": time.time() + 2, "emotion": "ANGRY"},
             ]
         }
 
@@ -144,8 +146,7 @@ class TestEmotionBatch:
         current_time = time.time()
         emotions_data = {
             "emotions": [
-                {"timestamp": current_time + i, "emotion": "HAPPY"}
-                for i in range(1000)
+                {"timestamp": current_time + i, "emotion": "HAPPY"} for i in range(1000)
             ]
         }
 
@@ -253,7 +254,7 @@ class TestEmotionSummary:
                 {"timestamp": time.time(), "emotion": "HAPPY"},
                 {"timestamp": time.time() + 1, "emotion": "HAPPY"},
                 {"timestamp": time.time() + 2, "emotion": "SAD"},
-                {"timestamp": time.time() + 3, "emotion": "ANGRY"}
+                {"timestamp": time.time() + 3, "emotion": "ANGRY"},
             ]
         }
         api_client.post("/emotions/batch", json=emotions_data)
@@ -377,7 +378,7 @@ class TestEndToEndWorkflow:
             "emotions": [
                 {"timestamp": time.time(), "emotion": detected_emotion},
                 {"timestamp": time.time() + 1, "emotion": "SAD"},
-                {"timestamp": time.time() + 2, "emotion": "HAPPY"}
+                {"timestamp": time.time() + 2, "emotion": "HAPPY"},
             ]
         }
         response = api_client.post("/emotions/batch", json=emotions_data)
@@ -417,7 +418,7 @@ class TestEndToEndWorkflow:
             emotions_data = {
                 "emotions": [
                     {"timestamp": current_time + i * 10, "emotion": "HAPPY"},
-                    {"timestamp": current_time + i * 10 + 1, "emotion": "SAD"}
+                    {"timestamp": current_time + i * 10 + 1, "emotion": "SAD"},
                 ]
             }
             response = api_client.post("/emotions/batch", json=emotions_data)

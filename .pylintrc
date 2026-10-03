@@ -1,0 +1,3 @@
+[TYPECHECK]
+# cv2 is a C extension; pylint cannot introspect its members.
+generated-members=cv2.*

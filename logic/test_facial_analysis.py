@@ -3,6 +3,7 @@ Unit tests for facial_analysis module (on-device ML)
 
 Run with: pytest logic/test_facial_analysis.py -v
 """
+
 import pytest
 import numpy as np
 import cv2
@@ -38,8 +39,9 @@ class TestDetectEmotion:
     def test_detect_emotion_success(self, sample_frame):
         """Test successful emotion detection returns correct emotion"""
         mock_cascade = _make_mock_cascade(np.array([[25, 25, 50, 50]]))
-        with patch("logic.facial_analysis.face_cascade", mock_cascade), \
-             patch("logic.facial_analysis.session.run", return_value=_make_model_output(3)):
+        with patch("logic.facial_analysis.face_cascade", mock_cascade), patch(
+            "logic.facial_analysis.session.run", return_value=_make_model_output(3)
+        ):
             emotion = detect_emotion(sample_frame)
             assert emotion == "HAPPY"
 
@@ -54,8 +56,10 @@ class TestDetectEmotion:
         """Test detection of all supported emotions"""
         mock_cascade = _make_mock_cascade(np.array([[25, 25, 50, 50]]))
         for idx, emotion_label in enumerate(EMOTION_LABELS):
-            with patch("logic.facial_analysis.face_cascade", mock_cascade), \
-                 patch("logic.facial_analysis.session.run", return_value=_make_model_output(idx)):
+            with patch("logic.facial_analysis.face_cascade", mock_cascade), patch(
+                "logic.facial_analysis.session.run",
+                return_value=_make_model_output(idx),
+            ):
                 detected = detect_emotion(sample_frame)
                 assert detected == emotion_label
 
@@ -68,8 +72,9 @@ class TestDetectEmotion:
     def test_detect_emotion_model_error(self, sample_frame):
         """Test emotion detection when model inference fails"""
         mock_cascade = _make_mock_cascade(np.array([[25, 25, 50, 50]]))
-        with patch("logic.facial_analysis.face_cascade", mock_cascade), \
-             patch("logic.facial_analysis.session.run", side_effect=Exception("Model error")):
+        with patch("logic.facial_analysis.face_cascade", mock_cascade), patch(
+            "logic.facial_analysis.session.run", side_effect=Exception("Model error")
+        ):
             with pytest.raises(Exception, match="Model error"):
                 detect_emotion(sample_frame)
 
@@ -81,16 +86,20 @@ class TestDetectEmotion:
         cv2.circle(frame, (115, 90), 8, (50, 50, 50), -1)
 
         mock_cascade = _make_mock_cascade(np.array([[50, 30, 100, 140]]))
-        with patch("logic.facial_analysis.face_cascade", mock_cascade), \
-             patch("logic.facial_analysis.session.run", return_value=_make_model_output(6)):
+        with patch("logic.facial_analysis.face_cascade", mock_cascade), patch(
+            "logic.facial_analysis.session.run", return_value=_make_model_output(6)
+        ):
             emotion = detect_emotion(frame)
             assert emotion == "CALM"
 
     def test_detect_emotion_largest_face_used(self, sample_frame):
         """Test that the largest face is selected when multiple faces detected"""
-        mock_cascade = _make_mock_cascade(np.array([[10, 10, 10, 10], [25, 25, 50, 50]]))
-        with patch("logic.facial_analysis.face_cascade", mock_cascade), \
-             patch("logic.facial_analysis.session.run", return_value=_make_model_output(3)) as mock_run:
+        mock_cascade = _make_mock_cascade(
+            np.array([[10, 10, 10, 10], [25, 25, 50, 50]])
+        )
+        with patch("logic.facial_analysis.face_cascade", mock_cascade), patch(
+            "logic.facial_analysis.session.run", return_value=_make_model_output(3)
+        ) as mock_run:
             emotion = detect_emotion(sample_frame)
             assert emotion == "HAPPY"
             assert mock_run.called
@@ -107,8 +116,9 @@ class TestDetectEmotion:
     def test_detect_emotion_returns_string(self, sample_frame):
         """Test that detect_emotion always returns a string"""
         mock_cascade = _make_mock_cascade(np.array([[25, 25, 50, 50]]))
-        with patch("logic.facial_analysis.face_cascade", mock_cascade), \
-             patch("logic.facial_analysis.session.run", return_value=_make_model_output(0)):
+        with patch("logic.facial_analysis.face_cascade", mock_cascade), patch(
+            "logic.facial_analysis.session.run", return_value=_make_model_output(0)
+        ):
             result = detect_emotion(sample_frame)
             assert isinstance(result, str)
 
