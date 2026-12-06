@@ -7,9 +7,10 @@ Note: These tests change the current working directory to test the migration
 """
 
 import os
+import shutil
 import sqlite3
 import tempfile
-import shutil
+
 import pytest
 
 

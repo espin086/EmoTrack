@@ -19,14 +19,14 @@ if "aws" in st.secrets:
     if _region:
         os.environ.setdefault("AWS_DEFAULT_REGION", _region)
 
-import cv2
 import sqlite3
 from datetime import datetime
-import pytz
 
-import pandas as pd
-import seaborn as sns
+import cv2
 import matplotlib.pyplot as plt
+import pandas as pd
+import pytz
+import seaborn as sns
 
 from logic.facial_analysis import detect_emotion
 
@@ -70,9 +70,7 @@ with tab1:
 
     # Auto-refresh every 60 seconds during tracking
     if st.session_state.running:
-        time_since_refresh = (
-            datetime.now() - st.session_state.last_refresh
-        ).total_seconds()
+        time_since_refresh = (datetime.now() - st.session_state.last_refresh).total_seconds()
         if time_since_refresh > 60:  # 60 seconds = 1 minute
             st.session_state.last_refresh = datetime.now()
             st.rerun()
@@ -94,9 +92,7 @@ with tab1:
         LIMIT 1
         """
         today_result = pd.read_sql_query(today_query, conn)
-        most_common_today = (
-            today_result["emotion"].iloc[0] if len(today_result) > 0 else "No data"
-        )
+        most_common_today = today_result["emotion"].iloc[0] if len(today_result) > 0 else "No data"
 
         # Today's emotion timeline
         timeline_query = """
@@ -149,9 +145,7 @@ with tab1:
         # Get all unique emotions
         all_emotions = sorted(
             set(
-                list(
-                    today_comp_df["emotion"].unique() if len(today_comp_df) > 0 else []
-                )
+                list(today_comp_df["emotion"].unique() if len(today_comp_df) > 0 else [])
                 + list(week_df["emotion"].unique() if len(week_df) > 0 else [])
             )
         )
@@ -205,9 +199,7 @@ with tab1:
 
         # Modern styling
         ax.set_xlabel("Emotion", fontsize=13, color="#FFFFFF", fontweight="500")
-        ax.set_ylabel(
-            "Distribution (%)", fontsize=13, color="#FFFFFF", fontweight="500"
-        )
+        ax.set_ylabel("Distribution (%)", fontsize=13, color="#FFFFFF", fontweight="500")
         ax.set_title(
             "Today vs Weekly Baseline",
             fontsize=16,
@@ -224,9 +216,7 @@ with tab1:
             * 1.15,
         )
         ax.set_xticks(x)
-        ax.set_xticklabels(
-            all_emotions, rotation=0, ha="center", fontsize=11, color="#FAFAFA"
-        )
+        ax.set_xticklabels(all_emotions, rotation=0, ha="center", fontsize=11, color="#FAFAFA")
 
         # Remove spines for cleaner look
         ax.spines["top"].set_visible(False)
@@ -235,9 +225,7 @@ with tab1:
         ax.spines["bottom"].set_color("#333333")
 
         # Subtle grid
-        ax.grid(
-            True, alpha=0.15, axis="y", color="#444444", linestyle="-", linewidth=0.5
-        )
+        ax.grid(True, alpha=0.15, axis="y", color="#444444", linestyle="-", linewidth=0.5)
         ax.set_axisbelow(True)
 
         # Modern legend
@@ -285,9 +273,7 @@ with tab1:
         ax.set_facecolor("#0E1117")
 
         # Pivot data for stacking
-        pivot_df = monthly_df.pivot(
-            index="month", columns="emotion", values="count"
-        ).fillna(0)
+        pivot_df = monthly_df.pivot(index="month", columns="emotion", values="count").fillna(0)
 
         # Normalize to percentages (each month = 100%)
         pivot_df_pct = pivot_df.div(pivot_df.sum(axis=1), axis=0) * 100
@@ -305,10 +291,7 @@ with tab1:
         }
 
         # Create colors list for available emotions
-        colors = [
-            emotion_colors_modern.get(emotion, "#808080")
-            for emotion in pivot_df_pct.columns
-        ]
+        colors = [emotion_colors_modern.get(emotion, "#808080") for emotion in pivot_df_pct.columns]
 
         # Create smooth stacked area chart with percentages
         ax.stackplot(
@@ -322,9 +305,7 @@ with tab1:
 
         # Modern styling
         ax.set_xlabel("Month", fontsize=13, color="#FFFFFF", fontweight="500")
-        ax.set_ylabel(
-            "Distribution (%)", fontsize=13, color="#FFFFFF", fontweight="500"
-        )
+        ax.set_ylabel("Distribution (%)", fontsize=13, color="#FFFFFF", fontweight="500")
         ax.set_title(
             "Monthly Emotion Distribution",
             fontsize=16,
@@ -334,9 +315,7 @@ with tab1:
         )
         ax.set_ylim(0, 100)
         ax.set_xticks(range(len(pivot_df)))
-        ax.set_xticklabels(
-            pivot_df.index, rotation=45, ha="right", fontsize=10, color="#FAFAFA"
-        )
+        ax.set_xticklabels(pivot_df.index, rotation=45, ha="right", fontsize=10, color="#FAFAFA")
 
         # Remove top and right spines
         ax.spines["top"].set_visible(False)
@@ -345,9 +324,7 @@ with tab1:
         ax.spines["bottom"].set_color("#333333")
 
         # Subtle grid
-        ax.grid(
-            True, alpha=0.12, axis="y", color="#444444", linestyle="-", linewidth=0.5
-        )
+        ax.grid(True, alpha=0.12, axis="y", color="#444444", linestyle="-", linewidth=0.5)
         ax.set_axisbelow(True)
 
         # Modern legend
@@ -386,17 +363,13 @@ with tab1:
     col1, col2, col3 = st.columns([1, 1, 3])
 
     with col1:
-        if st.button(
-            "▶️ Start", disabled=st.session_state.running, use_container_width=True
-        ):
+        if st.button("▶️ Start", disabled=st.session_state.running, use_container_width=True):
             st.session_state.running = True
             st.session_state.emotions_batch = []
             st.rerun()
 
     with col2:
-        if st.button(
-            "⏹️ Stop", disabled=not st.session_state.running, use_container_width=True
-        ):
+        if st.button("⏹️ Stop", disabled=not st.session_state.running, use_container_width=True):
             st.session_state.running = False
             # Save any remaining emotions
             if st.session_state.emotions_batch:

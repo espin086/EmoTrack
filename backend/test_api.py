@@ -3,8 +3,9 @@
 Simple test script for the backend API
 """
 
-import requests
 import json
+
+import requests
 
 BASE_URL = "http://localhost:8000"
 
@@ -41,9 +42,7 @@ def test_daily_stats():
     print("Testing daily stats endpoint...")
     response = requests.get(f"{BASE_URL}/emotions/daily-stats?days=7")
     print(f"Status: {response.status_code}")
-    print(
-        f"Response: {json.dumps(response.json(), indent=2)[:500]}..."
-    )  # Truncate long response
+    print(f"Response: {json.dumps(response.json(), indent=2)[:500]}...")  # Truncate long response
     print()
 
 

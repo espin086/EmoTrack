@@ -6,6 +6,7 @@ import os
 import sqlite3
 import tempfile
 from typing import Generator
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -67,9 +68,7 @@ def populated_test_db(test_db: sqlite3.Connection) -> sqlite3.Connection:
         (base_time + 345600, "DISGUSTED"),  # 4 days later
     ]
 
-    test_db.executemany(
-        "INSERT INTO emotions (timestamp, emotion) VALUES (?, ?)", emotions_data
-    )
+    test_db.executemany("INSERT INTO emotions (timestamp, emotion) VALUES (?, ?)", emotions_data)
     test_db.commit()
 
     return test_db
@@ -96,8 +95,8 @@ def api_client(test_db_path: str, monkeypatch) -> TestClient:
 @pytest.fixture
 def sample_frame():
     """Generate a sample image frame for testing"""
-    import numpy as np
     import cv2
+    import numpy as np
 
     # Create a simple 100x100 black image
     frame = np.zeros((100, 100, 3), dtype=np.uint8)
@@ -111,8 +110,8 @@ def sample_frame():
 @pytest.fixture
 def sample_jpeg_bytes():
     """Generate sample JPEG bytes for testing"""
-    import numpy as np
     import cv2
+    import numpy as np
 
     frame = np.zeros((100, 100, 3), dtype=np.uint8)
     cv2.rectangle(frame, (25, 25), (75, 75), (255, 255, 255), -1)

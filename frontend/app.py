@@ -1,15 +1,16 @@
 """EmoTrack Frontend"""
 
-import streamlit as st
-import cv2
-import requests
-import pandas as pd
-import matplotlib.pyplot as plt
-from datetime import datetime
-import numpy as np
 import logging
 import os
 import time
+from datetime import datetime
+
+import cv2
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import requests
+import streamlit as st
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -84,9 +85,7 @@ def detect_emotion_api(frame):
 
         # Send to API
         files = {"file": ("frame.jpg", buffer.tobytes(), "image/jpeg")}
-        response = requests.post(
-            f"{BACKEND_URL}/detect-emotion", files=files, timeout=5
-        )
+        response = requests.post(f"{BACKEND_URL}/detect-emotion", files=files, timeout=5)
         response.raise_for_status()
 
         result = response.json()
@@ -104,9 +103,7 @@ with tab1:
 
     # Auto-refresh every 60 seconds during tracking
     if st.session_state.running:
-        time_since_refresh = (
-            datetime.now() - st.session_state.last_refresh
-        ).total_seconds()
+        time_since_refresh = (datetime.now() - st.session_state.last_refresh).total_seconds()
         if time_since_refresh > 60:  # 60 seconds = 1 minute
             st.session_state.last_refresh = datetime.now()
             st.rerun()
@@ -121,9 +118,7 @@ with tab1:
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            st.metric(
-                "Total Emotions Recorded", f"{summary['total_emotions_recorded']:,}"
-            )
+            st.metric("Total Emotions Recorded", f"{summary['total_emotions_recorded']:,}")
 
         with col2:
             if summary["most_recent"]["emotion"]:
@@ -139,9 +134,7 @@ with tab1:
                 )
                 today_response.raise_for_status()
                 today_data = today_response.json()
-                today_count = (
-                    sum(item["count"] for item in today_data) if today_data else 0
-                )
+                today_count = sum(item["count"] for item in today_data) if today_data else 0
                 st.metric("Today's Records", f"{today_count:,}")
             except:
                 st.metric("Today's Records", "0")
@@ -149,12 +142,8 @@ with tab1:
         # Today vs Week Comparison
         st.subheader("Today vs This Week")
         try:
-            today_response = requests.get(
-                f"{BACKEND_URL}/emotions/daily-stats", params={"days": 1}
-            )
-            week_response = requests.get(
-                f"{BACKEND_URL}/emotions/daily-stats", params={"days": 7}
-            )
+            today_response = requests.get(f"{BACKEND_URL}/emotions/daily-stats", params={"days": 1})
+            week_response = requests.get(f"{BACKEND_URL}/emotions/daily-stats", params={"days": 7})
             today_response.raise_for_status()
             week_response.raise_for_status()
 
@@ -171,23 +160,15 @@ with tab1:
                 )
 
                 # Calculate percentages (normalized to 100%)
-                today_total = (
-                    sum(item["count"] for item in today_data) if today_data else 0
-                )
-                week_total = (
-                    sum(item["count"] for item in week_data) if week_data else 0
-                )
+                today_total = sum(item["count"] for item in today_data) if today_data else 0
+                week_total = sum(item["count"] for item in week_data) if week_data else 0
 
                 today_counts = {
-                    item["emotion"]: (
-                        (item["count"] / today_total * 100) if today_total > 0 else 0
-                    )
+                    item["emotion"]: ((item["count"] / today_total * 100) if today_total > 0 else 0)
                     for item in today_data
                 }
                 week_counts = {
-                    item["emotion"]: (
-                        (item["count"] / week_total * 100) if week_total > 0 else 0
-                    )
+                    item["emotion"]: ((item["count"] / week_total * 100) if week_total > 0 else 0)
                     for item in week_data
                 }
 
@@ -227,9 +208,7 @@ with tab1:
 
                 # Modern styling
                 ax.set_xlabel("Emotion", fontsize=13, color="#FFFFFF", fontweight="500")
-                ax.set_ylabel(
-                    "Distribution (%)", fontsize=13, color="#FFFFFF", fontweight="500"
-                )
+                ax.set_ylabel("Distribution (%)", fontsize=13, color="#FFFFFF", fontweight="500")
                 ax.set_title(
                     "Today vs Weekly Baseline",
                     fontsize=16,
@@ -310,9 +289,7 @@ with tab1:
                 df["month"] = df["date"].dt.to_period("M").astype(str)
 
                 # Group by month and emotion
-                monthly_grouped = (
-                    df.groupby(["month", "emotion"])["count"].sum().reset_index()
-                )
+                monthly_grouped = df.groupby(["month", "emotion"])["count"].sum().reset_index()
 
                 # Pivot for stacking
                 pivot_df = monthly_grouped.pivot(
@@ -356,9 +333,7 @@ with tab1:
                     )
 
                     # Modern styling
-                    ax.set_xlabel(
-                        "Month", fontsize=13, color="#FFFFFF", fontweight="500"
-                    )
+                    ax.set_xlabel("Month", fontsize=13, color="#FFFFFF", fontweight="500")
                     ax.set_ylabel(
                         "Distribution (%)",
                         fontsize=13,
@@ -422,9 +397,7 @@ with tab1:
                     st.pyplot(fig)
                     plt.close()
                 else:
-                    st.info(
-                        "No historical data yet. Keep tracking to see monthly trends!"
-                    )
+                    st.info("No historical data yet. Keep tracking to see monthly trends!")
             else:
                 st.info("No historical data yet. Keep tracking to see monthly trends!")
         except Exception as e:
@@ -445,17 +418,13 @@ with tab1:
     col1, col2, col3 = st.columns([1, 1, 3])
 
     with col1:
-        if st.button(
-            "▶️ Start", disabled=st.session_state.running, use_container_width=True
-        ):
+        if st.button("▶️ Start", disabled=st.session_state.running, use_container_width=True):
             st.session_state.running = True
             st.session_state.emotions_batch = []
             st.rerun()
 
     with col2:
-        if st.button(
-            "⏹️ Stop", disabled=not st.session_state.running, use_container_width=True
-        ):
+        if st.button("⏹️ Stop", disabled=not st.session_state.running, use_container_width=True):
             st.session_state.running = False
             # Save any remaining emotions
             if st.session_state.emotions_batch:
@@ -525,9 +494,7 @@ with tab1:
                 # Confidence bar
                 if confidence > 0:
                     bar_width = int(200 * (confidence / 100))
-                    cv2.rectangle(
-                        frame, (10, 50), (10 + bar_width, 70), (0, 255, 0), -1
-                    )
+                    cv2.rectangle(frame, (10, 50), (10 + bar_width, 70), (0, 255, 0), -1)
                     cv2.putText(
                         frame,
                         f"{confidence:.1f}%",
@@ -570,9 +537,7 @@ with tab2:
     with col1:
         if st.button("📥 Export as JSON"):
             try:
-                response = requests.get(
-                    f"{BACKEND_URL}/emotions/export", params={"format": "json"}
-                )
+                response = requests.get(f"{BACKEND_URL}/emotions/export", params={"format": "json"})
                 response.raise_for_status()
                 data = response.json()
 
@@ -589,9 +554,7 @@ with tab2:
     with col2:
         if st.button("📥 Export as CSV"):
             try:
-                response = requests.get(
-                    f"{BACKEND_URL}/emotions/export", params={"format": "csv"}
-                )
+                response = requests.get(f"{BACKEND_URL}/emotions/export", params={"format": "csv"})
                 response.raise_for_status()
                 data = response.json()
 
