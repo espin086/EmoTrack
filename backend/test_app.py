@@ -7,7 +7,8 @@ Run with: pytest backend/test_app.py -v
 import io
 import json
 import time
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
+
 import pytest
 from fastapi import status
 
@@ -56,13 +57,9 @@ class TestHealthCheck:
 class TestEmotionDetection:
     """Tests for emotion detection endpoint"""
 
-    def test_detect_emotion_success(
-        self, api_client, sample_jpeg_bytes, mock_rekognition_response
-    ):
+    def test_detect_emotion_success(self, api_client, sample_jpeg_bytes, mock_rekognition_response):
         """Test successful emotion detection"""
-        with patch(
-            "backend.app.client.detect_faces", return_value=mock_rekognition_response
-        ):
+        with patch("backend.app.client.detect_faces", return_value=mock_rekognition_response):
             files = {"file": ("test.jpg", io.BytesIO(sample_jpeg_bytes), "image/jpeg")}
             response = api_client.post("/detect-emotion", files=files)
 
@@ -73,13 +70,9 @@ class TestEmotionDetection:
             assert "all_emotions" in data
             assert len(data["all_emotions"]) == 3
 
-    def test_detect_emotion_no_face(
-        self, api_client, sample_jpeg_bytes, mock_rekognition_no_face
-    ):
+    def test_detect_emotion_no_face(self, api_client, sample_jpeg_bytes, mock_rekognition_no_face):
         """Test emotion detection when no face is detected"""
-        with patch(
-            "backend.app.client.detect_faces", return_value=mock_rekognition_no_face
-        ):
+        with patch("backend.app.client.detect_faces", return_value=mock_rekognition_no_face):
             files = {"file": ("test.jpg", io.BytesIO(sample_jpeg_bytes), "image/jpeg")}
             response = api_client.post("/detect-emotion", files=files)
 
@@ -93,9 +86,7 @@ class TestEmotionDetection:
         invalid_data = b"This is not an image"
         files = {"file": ("test.txt", io.BytesIO(invalid_data), "text/plain")}
 
-        with patch(
-            "backend.app.client.detect_faces", side_effect=Exception("Invalid image")
-        ):
+        with patch("backend.app.client.detect_faces", side_effect=Exception("Invalid image")):
             response = api_client.post("/detect-emotion", files=files)
             assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
 
@@ -159,9 +150,7 @@ class TestEmotionBatch:
         """Test batch save with large number of emotions"""
         current_time = time.time()
         emotions_data = {
-            "emotions": [
-                {"timestamp": current_time + i, "emotion": "HAPPY"} for i in range(1000)
-            ]
+            "emotions": [{"timestamp": current_time + i, "emotion": "HAPPY"} for i in range(1000)]
         }
 
         response = api_client.post("/emotions/batch", json=emotions_data)
@@ -377,15 +366,11 @@ class TestClearEmotions:
 class TestEndToEndWorkflow:
     """End-to-end integration tests"""
 
-    def test_complete_workflow(
-        self, api_client, sample_jpeg_bytes, mock_rekognition_response
-    ):
+    def test_complete_workflow(self, api_client, sample_jpeg_bytes, mock_rekognition_response):
         """Test complete workflow: detect -> save -> retrieve -> export -> clear"""
 
         # 1. Detect emotion
-        with patch(
-            "backend.app.client.detect_faces", return_value=mock_rekognition_response
-        ):
+        with patch("backend.app.client.detect_faces", return_value=mock_rekognition_response):
             files = {"file": ("test.jpg", io.BytesIO(sample_jpeg_bytes), "image/jpeg")}
             response = api_client.post("/detect-emotion", files=files)
             assert response.status_code == status.HTTP_200_OK

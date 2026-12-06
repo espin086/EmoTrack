@@ -1,471 +1,317 @@
 <div align="center">
 
-# 🎭 EmoTrack
+# `emotrack.`
 
-### Real-Time Emotion Analytics Platform
+**An expression analytics terminal. A live signal. A clearer record.**
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Powered by AWS Rekognition](https://img.shields.io/badge/AWS-Rekognition-orange.svg)](https://aws.amazon.com/rekognition/)
-[![Built with Streamlit](https://img.shields.io/badge/Built%20with-Streamlit-red.svg)](https://streamlit.io/)
+<kbd>DARK TERMINAL</kbd> &nbsp; <kbd>LIVE CAPTURE</kbd> &nbsp; <kbd>LOCAL SQLITE</kbd> &nbsp; <kbd>CSV / JSON</kbd>
 
-**Track, analyze, and understand your emotional patterns with AI-powered facial recognition**
-
-[Live Demo](https://www.youtube.com/watch?v=jj4j2264Nxw) • [Quick Start](#-quick-start) • [Documentation](#-documentation) • [Contributing](#-contributing)
-
-<a href="https://buymeacoffee.com/jjespinozag" target="_blank">
-    <img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174">
-</a>
-
----
-
-### 📺 See It In Action
-
-[![EmoTrack Demo](https://img.youtube.com/vi/jj4j2264Nxw/maxresdefault.jpg)](https://www.youtube.com/watch?v=jj4j2264Nxw)
-
-*Click to watch the full demo*
+[Live preview](#live-preview) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Development](#development)
 
 </div>
 
----
+[![EmoTrack terminal cover featuring the creator in the camera pane, with the demo expression labeled HAPPY.](docs/media/emotrack-terminal-cover.png)](https://www.youtube.com/watch?v=jj4j2264Nxw)
 
-## 🚀 What is EmoTrack?
+<p align="center"><sub>Edited cover using the original demo photo. The HAPPY label is illustrative; this is not a new model reading. Click to watch the original video.</sub></p>
 
-EmoTrack is a cutting-edge emotion analytics platform that combines **AI-powered facial recognition** with **beautiful data visualization** to help you understand your emotional patterns over time.
+```text
+EMOTRACK / EXPRESSION ANALYTICS
+────────────────────────────────────────────────────────────
+CAPTURE     Camera preview · expression label · confidence
+WATCH       Session timer · animated bars · observation stream
+EXPLORE     Share + volume · period comparisons · distribution
+KEEP        Local records · filtered history · CSV / JSON
+────────────────────────────────────────────────────────────
+```
 
-Built for researchers, therapists, wellness coaches, and anyone interested in emotional intelligence, EmoTrack provides real-time emotion detection with comprehensive analytics dashboards.
+EmoTrack turns recorded facial-expression estimates into a dark, trading-terminal-style
+workspace. Watch a capture session unfold, select a label to inspect its history, and
+compare frequencies across time. Sample mode lets you explore the interface without a
+camera or AWS account.
 
-### ✨ Key Features
+## `LIVE PREVIEW`
 
-🎥 **Real-Time Emotion Detection**
-- Live webcam feed with instant emotion recognition
-- Powered by AWS Rekognition for 99% accuracy
-- Frame sampling optimization (reduced API costs by 24x)
+![Animated recording of EmoTrack's sample session: the expression label, elapsed time, session distribution, and observation stream update together.](docs/media/emotrack-live-demo.gif)
 
-📊 **Beautiful Analytics Dashboards**
-- Modern dark-themed charts with vibrant colors
-- Today vs Weekly baseline comparisons
-- 12-month trend analysis with normalized distributions
-- Auto-refreshing metrics during live tracking
+**A real recording of the app running generated sample observations.** The 32-second
+loop shows the timer, changing labels, animated distribution bars, and incoming points.
+Sample mode never opens your camera, calls AWS, or writes to the real database. Its
+confidence display stays blank because no model ran.
 
-🏗️ **Flexible Architecture**
-- **Standalone Mode**: All-in-one Streamlit app
-- **Full Stack Mode**: FastAPI backend + Streamlit frontend
-- **Docker Mode**: Containerized microservices
+[View the static live-session screenshot](docs/screenshots/emotrack-live-session.jpg)
+if you prefer a still image. The app itself respects reduced-motion preferences;
+GitHub's image viewer controls GIF playback.
 
-📈 **Comprehensive Insights**
-- 8 emotion types: Happy, Sad, Angry, Surprised, Confused, Disgusted, Calm, Fear
-- Percentage-based distributions for fair comparisons
-- Monthly emotional patterns and seasonal trends
-- Export data in JSON/CSV formats
+| During a session | What you see |
+| :--- | :--- |
+| **Camera feed** | A visible preview beside the latest expression estimate. |
+| **Live readout** | The current label and, during real analysis, model confidence. |
+| **Session counters** | Elapsed time, observations received, and saves confirmed. |
+| **Distribution** | Bars showing each label's share of the current session. |
+| **Expression stream** | The last 24 observations, with each label on its own row. |
+| **Activity** | A pulsing status indicator, scan line, and arriving points while capture runs. |
 
-⚡ **Performance Optimized**
-- Batch processing: 60 emotions before database write
-- Frame sampling: Every 24th frame processed
-- Auto-refresh: Updates every 60 seconds
-- SQLite with potential for PostgreSQL/MySQL scaling
+## `SCREENSHOTS`
 
----
+### Live capture
 
-## 🎯 Use Cases
+[![Dark EmoTrack dashboard with the live expression simulator and session analytics.](docs/screenshots/emotrack-live-session.jpg)](docs/screenshots/emotrack-live-session.jpg)
 
-- **🧘 Personal Wellness**: Track your emotional health over time
-- **🔬 Research**: Study emotional patterns in controlled environments
-- **💼 Workplace Analytics**: Monitor team morale (with consent)
-- **🎓 Education**: Teach emotional intelligence concepts
-- **🏥 Therapy**: Support mental health tracking (clinical validation required)
-- **🎮 Gaming**: Emotion-responsive interactive experiences
+<details>
+<summary><strong>Full desktop terminal and mobile layout</strong></summary>
 
----
+<table>
+<tr><th>DESKTOP / ANALYTICS</th><th>MOBILE / ANALYTICS</th></tr>
+<tr>
+<td width="74%" valign="top"><a href="docs/screenshots/emotrack-terminal-desktop.jpg"><img src="docs/screenshots/emotrack-terminal-desktop.jpg" alt="Full desktop EmoTrack terminal, including live capture, expression tickers, share and volume charts, observation tape, and statistics." width="900"></a></td>
+<td width="26%" valign="top"><a href="docs/screenshots/emotrack-terminal-mobile.jpg"><img src="docs/screenshots/emotrack-terminal-mobile.jpg" alt="EmoTrack at 375 pixels wide, with the live camera panel and analytics stacked for mobile." width="320"></a></td>
+</tr>
+</table>
 
-## 🏁 Quick Start
+Click either image for its full-resolution version. All screenshots use sample data.
 
-### Prerequisites
+</details>
 
-- Python 3.11+
-- AWS Account with Rekognition access
-- Webcam (for emotion detection)
-- macOS, Linux, or Windows
+### Statistical workspace
 
-### Option 1: Standalone Mode (Recommended for Development)
+| Panel | Measurement |
+| :--- | :--- |
+| **Expression tickers** | Select among eight labels; see share and period-over-period change. |
+| **Share + volume chart** | Expression frequency over time, with observation counts underneath. |
+| **Period snapshot** | Total observations, dominant label, Shannon entropy, and active-day coverage. |
+| **Statistical summary** | High, low, mean, standard deviation, previous-period share, and coverage. |
+| **Observation tape** | Recent timestamped records; open the full log to filter and paginate. |
+| **Time windows** | `1D` / `7D` / `28D` / `90D`, with inspectable data tables. |
+
+## `QUICK START`
+
+### Explore the terminal
+
+Use Python 3.11 and a Bash-compatible shell for the local launcher.
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/EmoTrack.git
+git clone https://github.com/espin086/EmoTrack.git
 cd EmoTrack
 
-# Setup environment
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements.txt
+./start_web.sh
+```
+
+Open **[the sample workspace](http://127.0.0.1:8000/app/?demo=1)** and select
+**Run sample session** to watch the live panel animate.
+
+| Workspace | Address |
+| :--- | :--- |
+| Sample observations | `http://127.0.0.1:8000/app/?demo=1` |
+| Your local records | `http://127.0.0.1:8000/app/` |
+| Interactive API docs | `http://127.0.0.1:8000/docs` |
+
+These addresses open on the computer running EmoTrack. Set `EMOTRACK_PORT` for a
+different port; set `DB_PATH` to use an existing full-stack database.
+
+```bash
+EMOTRACK_PORT=8007 ./start_web.sh
+```
+
+<details>
+<summary><strong>Preview only — no backend dependencies</strong></summary>
+
+From the repository root:
+
+```bash
+python3 -m http.server 4173 --bind 127.0.0.1 --directory web/dist
+```
+
+Open `http://127.0.0.1:4173/?demo=1`. This serves the sample interface only;
+real records and AWS analysis require the FastAPI server.
+
+</details>
+
+### Connect your camera
+
+1. Configure AWS credentials using your usual AWS profile or environment, with
+   `rekognition:DetectFaces` permission. Set `AWS_DEFAULT_REGION` if needed.
+2. Start the local backend, then select **Use my data** in the sample workspace.
+3. In **Camera & live expressions**, review and select the consent checkbox.
+4. Select **Enable camera & start**, then grant the browser camera permission.
+5. Your video appears beside the expression readout. Select **Stop camera** to end capture.
+
+The browser sends a JPEG frame through the backend to AWS, then waits about five
+seconds after analysis and saving finish before capturing again. AWS charges may
+apply. Stopping, leaving the analytics view, or hiding the browser tab releases
+the camera. Unconfirmed saves can be retried while the tab stays open.
+
+## `HOW IT WORKS`
+
+```text
+BROWSER CAMERA
+      │  JPEG frame, after consent
+      ▼
+FASTAPI ───► AWS REKOGNITION
+      │  estimated label + confidence
+      ▼
+LIVE PANEL ───► SQLITE ───► HISTORY / CHARTS / EXPORTS
+```
+
+The browser interface is served at `/app/` by the existing FastAPI backend.
+It uses native JavaScript modules, CSS, and SVG charts; no frontend build step is
+required. The backend stores observations in SQLite and retains the existing API.
+
+| Layer | Technology |
+| :--- | :--- |
+| Browser terminal | HTML, CSS, native JavaScript, SVG, browser camera API |
+| API | FastAPI, Pydantic, Uvicorn |
+| Expression analysis | AWS Rekognition through Boto3 |
+| Storage | SQLite; CSV and JSON exports |
+| Existing interfaces | Standalone Streamlit and separate Streamlit frontend |
+
+### What the numbers mean
+
+- **Share** is a label's count divided by all valid observations in the selected window.
+- **Change** is the difference in percentage points from the preceding equal-length
+  calendar window. The current period includes partial today; missing comparison data
+  produces a dash.
+- **Intervals** are hourly for `1D`, daily for longer windows, using the browser's local timezone.
+- **Mean and standard deviation** weight nonempty intervals equally. Period share weights
+  every observation. Empty intervals remain gaps.
+- **Entropy** measures label diversity from 0 to 3 bits across eight possible labels.
+- **Confidence** is the model's confidence in the latest label. It is not stored as a
+  historical measurement, and sample mode does not invent it.
+
+```text
+CALM  HAPPY  SURPRISED  SAD  CONFUSED  ANGRY  FEAR  DISGUSTED
+```
+
+Historical `DISGUST` labels normalize to `DISGUSTED` in the browser interface.
+Facial expressions do not establish how someone feels. These are descriptive label
+statistics, not a wellbeing score or clinical assessment. Repeated camera frames are
+correlated observations.
+
+### Data and privacy
+
+Sample records exist only in browser memory and reset on reload. Live mode sends
+camera frames to AWS for analysis; EmoTrack saves labels and timestamps, not images.
+The local launcher binds to `127.0.0.1`. The backend remains a single-user service
+without authentication and is not configured for public exposure.
+
+| Entry point | Default database |
+| :--- | :--- |
+| Browser launcher | `data/emotions.db` |
+| Standalone Streamlit | `emotions.db` |
+| Existing Docker configuration | `/app/data/emotions.db` |
+
+The browser launcher does not automatically import the standalone database. Use
+`DB_PATH` to select the database you intend to open.
+
+<details>
+<summary><strong>API reference</strong></summary>
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `POST` | `/detect-emotion` | Analyze an uploaded frame. |
+| `POST` | `/emotions/batch` | Save label/timestamp records. |
+| `GET` | `/emotions/daily-stats?days=N` | Retrieve daily distributions. |
+| `GET` | `/emotions/summary` | Retrieve overall statistics. |
+| `GET` | `/emotions/export?format=json` | Export records; `csv` is also supported. |
+| `DELETE` | `/emotions/clear?confirm=true` | Permanently clear observations. |
+| `GET` | `/health` | Check backend health. |
+
+Interactive documentation is available at `/docs` on the local backend.
+
+</details>
+
+<details>
+<summary><strong>Existing Streamlit and Docker entry points</strong></summary>
+
+The original interfaces remain available. Install their dependencies before using
+these commands:
+
+```bash
 ./setup_local.sh
 source venv/bin/activate
-
-# Configure AWS credentials
-export AWS_ACCESS_KEY_ID="your_key"
-export AWS_SECRET_ACCESS_KEY="your_secret"
-export AWS_DEFAULT_REGION="us-east-1"
-
-# Generate sample data (optional)
-python generate_fake_data.py
-
-# Launch the app
 make start-standalone
 ```
 
-**Access:** http://localhost:8501
+Standalone Streamlit opens at `http://localhost:8501`. For the separate API and
+Streamlit frontend, use `make dev`. For the existing containerized stack, use
+`docker compose up --build`.
 
-### Option 2: Full Stack Mode (For API Development)
+The current backend-only Docker build does not bundle `web/dist`; run the new terminal
+from the repository checkout. Server-side camera access in the older Streamlit
+interfaces has different host/container requirements from browser capture.
 
-```bash
-# Setup environment
-./setup_local.sh
-source venv/bin/activate
+</details>
 
-# Configure AWS credentials
-export AWS_ACCESS_KEY_ID="your_key"
-export AWS_SECRET_ACCESS_KEY="your_secret"
+## `DEVELOPMENT`
 
-# Generate sample data for backend
-python generate_fake_data.py data/emotions.db
+### Checks
 
-# Start backend + frontend
-make dev
-```
-
-**Frontend:** http://localhost:8501
-**Backend API:** http://localhost:8000/docs
-
-### Option 3: Docker Mode
+Frontend tests use Node's built-in test runner and do not need npm dependencies:
 
 ```bash
-# Build and run containers
-docker-compose up --build
+npm test --prefix web
 ```
 
-**Note:** Webcam access in Docker only works on Linux hosts.
-
----
-
-## 🎨 Architecture
-
-### 🏗️ Dual-Mode Design
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                     EMOTRACK                            │
-├─────────────────────────────────────────────────────────┤
-│                                                         │
-│  ┌──────────────────┐          ┌──────────────────┐  │
-│  │  Standalone Mode  │          │  Full Stack Mode  │  │
-│  │                   │          │                   │  │
-│  │  Streamlit App    │          │  FastAPI Backend  │  │
-│  │  (All-in-One)     │          │  +                │  │
-│  │                   │          │  Streamlit Frontend│  │
-│  └────────┬─────────┘          └────────┬──────────┘  │
-│           │                              │             │
-│           └──────────────┬───────────────┘             │
-│                          │                             │
-│                    ┌─────▼──────┐                      │
-│                    │   SQLite    │                      │
-│                    │  Database   │                      │
-│                    └─────┬──────┘                      │
-│                          │                             │
-│                    ┌─────▼──────┐                      │
-│                    │    AWS      │                      │
-│                    │ Rekognition │                      │
-│                    └────────────┘                      │
-└─────────────────────────────────────────────────────────┘
-```
-
-### 🔄 Data Flow
-
-```
-📹 Webcam Feed
-    ↓
-🎯 Frame Sampling (1 in 24 frames)
-    ↓
-🖼️ JPEG Encoding
-    ↓
-☁️ AWS Rekognition API
-    ↓
-🎭 Emotion Detection
-    ↓
-💾 Batch Buffer (60 emotions)
-    ↓
-🗄️ SQLite Database
-    ↓
-📊 Analytics & Visualization
-```
-
----
-
-## 📊 Emotion Types
-
-| Emotion | Icon | AWS Rekognition Label | Color Code |
-|---------|------|----------------------|------------|
-| Happy | 😊 | `HAPPY` | `#FFD93D` |
-| Calm | 😌 | `CALM` | `#6BCB77` |
-| Surprised | 😲 | `SURPRISED` | `#4D96FF` |
-| Confused | 😕 | `CONFUSED` | `#9D84B7` |
-| Sad | 😢 | `SAD` | `#5F85DB` |
-| Fear | 😨 | `FEAR` | `#FF6B9D` |
-| Angry | 😠 | `ANGRY` | `#FF5757` |
-| Disgust | 🤢 | `DISGUST` | `#A084DC` |
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-- **Streamlit** - Interactive web interface
-- **Matplotlib** - Chart generation with modern dark theme
-- **Pandas** - Data manipulation and analysis
-- **OpenCV** - Webcam capture and image processing
-
-### Backend
-- **FastAPI** - High-performance REST API
-- **Pydantic** - Data validation
-- **SQLite** - Lightweight database (production: PostgreSQL/MySQL)
-
-### AI/ML
-- **AWS Rekognition** - Facial emotion detection
-- **Boto3** - AWS SDK for Python
-
-### DevOps
-- **Docker** - Containerization
-- **Docker Compose** - Multi-container orchestration
-- **Makefile** - Task automation
-
----
-
-## 📖 Documentation
-
-### Command Reference
+For backend checks, activate the environment created above and install test tools:
 
 ```bash
-# Development
-make start-standalone  # Run all-in-one app
-make dev               # Run backend + frontend in parallel
-make start-backend     # Run FastAPI backend only
-make start-frontend    # Run Streamlit frontend only
+source .venv/bin/activate
+python -m pip install pytest pytest-cov 'httpx<0.28' black isort
 
-# Testing
-make test              # Run backend API tests
-make camera-test       # Test webcam access
-
-# Utilities
-make status            # Check running services
-make stop              # Kill all EmoTrack processes
-make check-aws         # Verify AWS credentials
-make db-backup         # Backup emotions database
-make db-clear          # Delete all emotion data
-
-# Data Generation
-python generate_fake_data.py                # Generate for standalone
-python generate_fake_data.py data/emotions.db  # Generate for full stack
+AWS_ACCESS_KEY_ID=testing \
+AWS_SECRET_ACCESS_KEY=testing \
+AWS_DEFAULT_REGION=us-east-1 \
+AWS_EC2_METADATA_DISABLED=true \
+python -m pytest backend/test_app.py backend/test_web.py logic/test_facial_analysis.py
 ```
 
-### API Endpoints
+Camera tests cover consent, stopping, delayed permission, cancelled uploads, failed-save
+recovery, live readouts, and sample/live separation. Statistics tests cover calendar
+boundaries, missing intervals, comparisons, and entropy. The live AWS integration test
+is skipped by default.
 
-**Base URL:** `http://localhost:8000`
+Black and isort share the repository's 100-column settings:
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/detect-emotion` | Upload frame, returns emotion |
-| `POST` | `/emotions/batch` | Save multiple emotion records |
-| `GET` | `/emotions/daily-stats?days=N` | Daily emotion distribution |
-| `GET` | `/emotions/summary` | Overall statistics |
-| `GET` | `/emotions/export?format=json\|csv` | Export all data |
-| `DELETE` | `/emotions/clear?confirm=true` | Delete all records |
-| `GET` | `/health` | Health check |
-
-**Interactive Docs:** http://localhost:8000/docs
-
-### Database Schema
-
-```sql
-CREATE TABLE emotions (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    timestamp REAL,                -- Unix timestamp
-    emotion TEXT,                  -- HAPPY, SAD, ANGRY, etc.
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-**Database Locations:**
-- Standalone: `./emotions.db`
-- Full Stack: `./data/emotions.db`
-- Docker: `/app/data/emotions.db` (volume mounted)
-
----
-
-## 🎯 Performance Optimization
-
-### Frame Sampling
-```python
-FRAME_SAMPLE_RATE = 24  # Process every 24th frame
-# Reduces AWS API calls by 96%
-# Cost savings: ~$0.001 → $0.00004 per second
-```
-
-### Batch Processing
-```python
-BATCH_SIZE = 60  # Buffer 60 emotions before DB write
-# Reduces database I/O by 60x
-# Prevents frequent disk writes
-```
-
-### Auto-Refresh
-```python
-REFRESH_INTERVAL = 60  # Update charts every 60 seconds
-# Minimal interruption to video feed
-# Aligns with batch save cycle
-```
-
----
-
-## 🤝 Contributing
-
-We welcome contributions! Here's how you can help:
-
-### Getting Started
-
-1. **Fork the repository**
-2. **Create a feature branch**
-   ```bash
-   git checkout -b feature/amazing-feature
-   ```
-3. **Make your changes**
-4. **Run tests**
-   ```bash
-   cd backend && pytest test_api.py -v
-   ```
-5. **Commit your changes**
-   ```bash
-   git commit -m "✨ Add amazing feature"
-   ```
-6. **Push to your branch**
-   ```bash
-   git push origin feature/amazing-feature
-   ```
-7. **Open a Pull Request**
-
-### Development Guidelines
-
-- Follow [PEP 8](https://pep8.org/) style guide
-- Write docstrings for all functions
-- Add tests for new features
-- Update documentation as needed
-- Use conventional commit messages
-
-### Areas for Contribution
-
-- 🎨 UI/UX improvements
-- 📊 New chart types and visualizations
-- 🔌 Integration with other emotion detection APIs
-- 🌐 Multi-language support
-- 🧪 Additional test coverage
-- 📝 Documentation improvements
-- 🐛 Bug fixes
-
----
-
-## 🔒 Security & Privacy
-
-### Data Privacy
-- All emotion data is stored **locally** in SQLite
-- No data is sent to external servers (except AWS Rekognition API)
-- Database files can be encrypted at rest
-- No personal identifiable information (PII) is collected
-
-### AWS Security
-- Use IAM roles with minimal permissions
-- Rotate AWS credentials regularly
-- Never commit credentials to version control
-- Use AWS Secrets Manager in production
-
-### Webcam Access
-- Webcam is only accessed when tracking is active
-- No video is recorded or stored
-- Only emotion metadata is saved to database
-- Users have full control over data collection
-
----
-
-## 📈 Roadmap
-
-### Planned Features
-
-- [ ] **PostgreSQL/MySQL support** for production deployments
-- [ ] **Authentication & user management** with JWT tokens
-- [ ] **Real-time notifications** for emotion thresholds
-- [ ] **Mobile app** with React Native
-- [ ] **Multi-face detection** for group analytics
-- [ ] **Custom emotion models** with TensorFlow
-- [ ] **Voice emotion analysis** integration
-- [ ] **Slack/Discord integration** for team analytics
-- [ ] **Data anonymization** for research sharing
-- [ ] **Cloud deployment guides** (AWS, Azure, GCP)
-
----
-
-## ⚠️ Known Limitations
-
-1. **SQLite Concurrency** - Single-process only; use PostgreSQL/MySQL for multi-user
-2. **No Authentication** - Backend has open CORS; add JWT/API keys for production
-3. **Frame Sampling Trade-off** - Processes 1 in 24 frames; some emotions may be missed
-4. **Batch Buffer Risk** - 60-emotion buffer in memory; data loss possible on crash
-5. **Docker Webcam** - Camera access only works on Linux containers
-6. **AWS Costs** - Rekognition charges per API call; ~$0.001 per image
-
----
-
-## 🐛 Troubleshooting
-
-### Camera Issues
 ```bash
-# Check camera permissions
-# macOS: System Preferences → Security & Privacy → Camera
-
-# Test camera
-make camera-test
-
-# Try different camera index
-# In code: cv2.VideoCapture(0) → cv2.VideoCapture(1)
+black --line-length=100 .
+isort --profile=black --line-length=100 .
+black --check .
+isort --check-only .
 ```
 
-### AWS Issues
-```bash
-# Verify credentials
-make check-aws
+### Repository map
 
-# Or manually
-aws configure list
-aws rekognition describe-projects --region us-east-1
+```text
+web/dist/          Browser terminal, charts, and capture controls
+web/tests/         Frontend regression checks
+backend/           API, database access, and backend tests
+logic/             Shared facial-analysis logic
+frontend/          Existing Streamlit frontend
+EmoTrack.py        Existing standalone application
+start_web.sh       Local terminal launcher
+pyproject.toml     Black and isort configuration
+docs/media/        Edited README cover and recorded demo loop
+docs/screenshots/  Full-size desktop, mobile, and live-session captures
 ```
 
-### Port Conflicts
-```bash
-# Stop all services
-make stop
+### Troubleshooting
 
-# Or manually
-lsof -ti:8501 | xargs kill -9
-lsof -ti:8000 | xargs kill -9
-```
+| Symptom | Check |
+| :--- | :--- |
+| Local link will not open | Keep `./start_web.sh` running and use its port on the same computer. |
+| Camera button is disabled | Select **Use my data**, wait for records to load, and review the consent checkbox. |
+| No video appears | Allow browser camera access; use localhost or HTTPS. |
+| Camera works but analysis fails | Check AWS credentials, region, and `rekognition:DetectFaces` permission. |
+| Expected records are missing | Check `DB_PATH` and the standalone/full-stack database distinction. |
+| Port 8000 is occupied | Use `EMOTRACK_PORT=8007 ./start_web.sh`. |
 
-### Module Not Found
-```bash
-# Activate virtual environment
-source venv/bin/activate
+Open an [issue](https://github.com/espin086/EmoTrack/issues) or a pull request with a
+reproduction, a focused change, and relevant checks. Include screenshots for visual
+changes and keep credentials and real observation databases out of commits.
 
-# Reinstall dependencies
-pip install -r requirements-local.txt
-```
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+<details>
+<summary><strong>License notice</strong></summary>
 
 ```
 MIT License
@@ -483,36 +329,16 @@ The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 ```
 
----
-
-## 🙏 Acknowledgments
-
-- **AWS Rekognition** for providing powerful emotion detection capabilities
-- **Streamlit** for making web app development delightful
-- **FastAPI** for the blazing-fast backend framework
-- **OpenCV** for robust computer vision tools
-- All our contributors and supporters!
-
----
-
-## 💬 Community & Support
-
-- **Issues**: [GitHub Issues](https://github.com/yourusername/EmoTrack/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/EmoTrack/discussions)
-- **Email**: support@emotrack.dev
+</details>
 
 ---
 
 <div align="center">
 
-### ⭐ Star us on GitHub!
+`emotrack. / capture · observe · explore`
 
-If you find EmoTrack useful, please consider giving us a star. It helps the project grow!
+[Original demo](https://www.youtube.com/watch?v=jj4j2264Nxw) · [Report an issue](https://github.com/espin086/EmoTrack/issues) · [Support the project](https://buymeacoffee.com/jjespinozag)
 
-[![GitHub stars](https://img.shields.io/github/stars/yourusername/EmoTrack.svg?style=social&label=Star)](https://github.com/yourusername/EmoTrack)
-
-**Built with ❤️ by the EmoTrack team**
-
-[Website](https://emotrack.dev) • [Twitter](https://twitter.com/emotrack) • [Blog](https://blog.emotrack.dev)
+<sub>Built with FastAPI, AWS Rekognition, SQLite, and the browser platform. Original interfaces built with Streamlit and OpenCV.</sub>
 
 </div>

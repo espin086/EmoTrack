@@ -1,19 +1,22 @@
 """EmoTrack Backend API"""
 
-from fastapi import FastAPI, HTTPException, UploadFile, File
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from datetime import datetime, timedelta
+import base64
+import json
+import logging
+import os
 import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import boto3
 import cv2
 import numpy as np
-import boto3
-from typing import List, Dict, Optional
-import json
-import base64
-import logging
-from contextlib import contextmanager
-import os
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -36,7 +39,7 @@ client = boto3.client("rekognition")
 
 # Database configuration
 DB_PATH = os.environ.get("DB_PATH", "/app/data/emotions.db")
-os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 
 
 # Pydantic models
@@ -103,9 +106,7 @@ async def detect_emotion(file: UploadFile = File(...)):
         frame = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
 
         # Call AWS Rekognition
-        response = client.detect_faces(
-            Image={"Bytes": contents}, Attributes=["EMOTIONS"]
-        )
+        response = client.detect_faces(Image={"Bytes": contents}, Attributes=["EMOTIONS"])
 
         if not response["FaceDetails"]:
             return {"emotion": "NO FACE", "confidence": 0}
@@ -130,9 +131,7 @@ async def save_emotions_batch(batch: EmotionBatch):
         with get_db() as conn:
             cursor = conn.cursor()
             data = [(e.timestamp, e.emotion) for e in batch.emotions]
-            cursor.executemany(
-                "INSERT INTO emotions (timestamp, emotion) VALUES (?, ?)", data
-            )
+            cursor.executemany("INSERT INTO emotions (timestamp, emotion) VALUES (?, ?)", data)
             conn.commit()
             return {"message": f"Saved {len(batch.emotions)} emotions"}
     except Exception as e:
@@ -318,6 +317,12 @@ async def health_check():
         return {"status": "healthy", "database": "connected"}
     except Exception as e:
         return {"status": "unhealthy", "error": str(e)}
+
+
+# Serve the browser interface beside the existing API and legacy Streamlit entry points.
+WEB_DIRECTORY = Path(__file__).resolve().parents[1] / "web" / "dist"
+if WEB_DIRECTORY.is_dir():
+    app.mount("/app", StaticFiles(directory=WEB_DIRECTORY, html=True), name="web")
 
 
 if __name__ == "__main__":

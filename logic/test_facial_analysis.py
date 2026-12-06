@@ -4,10 +4,12 @@ Unit tests for facial_analysis module
 Run with: pytest logic/test_facial_analysis.py -v
 """
 
-import pytest
-import numpy as np
+from unittest.mock import MagicMock, patch
+
 import cv2
-from unittest.mock import patch, MagicMock
+import numpy as np
+import pytest
+
 from logic.facial_analysis import detect_emotion
 
 
@@ -148,22 +150,16 @@ class TestDetectEmotion:
 
         for emotion_type in supported_emotions:
             mock_response = {
-                "FaceDetails": [
-                    {"Emotions": [{"Type": emotion_type, "Confidence": 99.0}]}
-                ]
+                "FaceDetails": [{"Emotions": [{"Type": emotion_type, "Confidence": 99.0}]}]
             }
 
-            with patch(
-                "logic.facial_analysis.client.detect_faces", return_value=mock_response
-            ):
+            with patch("logic.facial_analysis.client.detect_faces", return_value=mock_response):
                 detected = detect_emotion(sample_frame)
                 assert detected == emotion_type
 
     def test_detect_emotion_frame_encoding(self, sample_frame):
         """Test that frame is properly encoded to JPEG bytes"""
-        mock_response = {
-            "FaceDetails": [{"Emotions": [{"Type": "HAPPY", "Confidence": 95.0}]}]
-        }
+        mock_response = {"FaceDetails": [{"Emotions": [{"Type": "HAPPY", "Confidence": 95.0}]}]}
 
         with patch(
             "logic.facial_analysis.client.detect_faces", return_value=mock_response
@@ -195,13 +191,9 @@ class TestDetectEmotion:
         # Add "mouth"
         cv2.ellipse(frame, (100, 120), (20, 10), 0, 0, 180, (100, 50, 50), -1)
 
-        mock_response = {
-            "FaceDetails": [{"Emotions": [{"Type": "CALM", "Confidence": 87.5}]}]
-        }
+        mock_response = {"FaceDetails": [{"Emotions": [{"Type": "CALM", "Confidence": 87.5}]}]}
 
-        with patch(
-            "logic.facial_analysis.client.detect_faces", return_value=mock_response
-        ):
+        with patch("logic.facial_analysis.client.detect_faces", return_value=mock_response):
             emotion = detect_emotion(frame)
             assert emotion == "CALM"
 
@@ -209,9 +201,7 @@ class TestDetectEmotion:
         """Test emotion detection when face is detected but no emotions returned"""
         mock_response = {"FaceDetails": [{"Emotions": []}]}
 
-        with patch(
-            "logic.facial_analysis.client.detect_faces", return_value=mock_response
-        ):
+        with patch("logic.facial_analysis.client.detect_faces", return_value=mock_response):
             # This should raise an IndexError since we try to access Emotions[0]
             with pytest.raises(IndexError):
                 detect_emotion(sample_frame)
@@ -225,9 +215,7 @@ class TestDetectEmotion:
             ]
         }
 
-        with patch(
-            "logic.facial_analysis.client.detect_faces", return_value=mock_response
-        ):
+        with patch("logic.facial_analysis.client.detect_faces", return_value=mock_response):
             emotion = detect_emotion(sample_frame)
             # Should return first face's emotion
             assert emotion == "HAPPY"

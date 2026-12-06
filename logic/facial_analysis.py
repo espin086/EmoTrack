@@ -16,9 +16,7 @@ def detect_emotion(frame):
     # Convert the frame to bytes
     image_bytes = jpg_data.tobytes()
 
-    response = client.detect_faces(
-        Image={"Bytes": image_bytes}, Attributes=["EMOTIONS"]
-    )
+    response = client.detect_faces(Image={"Bytes": image_bytes}, Attributes=["EMOTIONS"])
 
     # Check if any faces were detected
     if not response["FaceDetails"]:

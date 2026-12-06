@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#244d40" />
+    <meta
+      name="description"
+      content="EmoTrack expression analytics: explore label frequency, observation volume, period comparisons and statistical distributions."
+    />
+    <title>EmoTrack · Expression terminal</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script src="./theme.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="EmoTrack home"
+        ><span class="brand-mark"><i></i><i></i><i></i><i></i></span
+        >emotrack<span class="brand-period">.</span></a
+      >
+      <div class="workspace">
+        <span class="workspace-avatar">E</span>
+        <div>
+          <strong>Personal terminal</strong><small>EXPRESSION ANALYTICS</small>
+        </div>
+      </div>
+      <p class="nav-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <a
+          href="#overview"
+          class="nav-item active"
+          data-view="overview"
+          aria-current="page"
+          ><span data-icon="grid"></span>Analytics</a
+        >
+        <a href="#trends" class="nav-item" data-view="trends"
+          ><span data-icon="trend"></span>Distributions</a
+        >
+        <a href="#history" class="nav-item" data-view="history"
+          ><span data-icon="clock"></span>Observation log</a
+        >
+        <a href="#settings" class="nav-item" data-view="settings"
+          ><span data-icon="settings"></span>Settings & data</a
+        >
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="terminal-note">
+          <span data-icon="shield"></span><strong>LOCAL DATA ENGINE</strong>
+          <p>Timestamped observations.<br />Full export. No black box score.</p>
+        </div>
+        <button class="nav-item plain" id="about-button">
+          <span data-icon="help"></span>About your data
+        </button>
+        <a
+          class="source-link"
+          href="https://github.com/espin086/EmoTrack"
+          target="_blank"
+          rel="noreferrer"
+          >EmoTrack on GitHub</a
+        >
+        <div class="profile">
+          <span class="profile-avatar">ET</span>
+          <div>
+            <strong>Your workspace</strong
+            ><small id="profile-mode">Local data</small>
+          </div>
+          <span data-icon="shield"></span>
+        </div>
+      </div>
+    </aside>
+    <div class="shell">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <button
+            class="icon-button mobile-menu"
+            id="menu-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            <span data-icon="menu"></span></button
+          ><span>Your workspace</span><span class="separator">/</span
+          ><strong id="breadcrumb-current">Overview</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="connection-label">EXPRESSION TERMINAL</span
+          ><button
+            id="theme-toggle"
+            class="theme-toggle"
+            aria-label="Switch to light mode"
+          >
+            <span data-icon="sun"></span><span id="theme-label">Light</span>
+          </button>
+          <span class="date" id="today-date"></span
+          ><span class="profile-avatar small">ET</span>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">WORKSPACE / ANALYTICS</p>
+            <h1 id="page-title">Expression analytics</h1>
+            <p id="page-subtitle">
+              Track expression frequency, distribution and change over time.
+            </p>
+          </div>
+          <button class="button primary" id="start-session">
+            <span data-icon="plus"></span>Open live camera
+          </button>
+        </div>
+        <div class="mode-banner" id="mode-banner">
+          <div>
+            <span class="sample-pill" id="mode-pill">LOCAL WORKSPACE</span
+            ><span id="mode-description"
+              >Your observations stay in your local database.</span
+            >
+          </div>
+          <button id="switch-mode" class="text-button">
+            Explore sample data
+          </button>
+        </div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div id="loading" class="loading" role="status" hidden>
+          <span class="skeleton"></span><span class="skeleton"></span
+          ><span class="skeleton"></span>
+          <p>Loading your observations…</p>
+        </div>
+        <section id="overview-view" class="view">
+          <section
+            id="session-dialog"
+            class="panel live-capture"
+            aria-labelledby="session-title"
+            tabindex="-1"
+            data-running="false"
+            data-sample="true"
+          >
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">LIVE CAPTURE / EXPRESSION SIGNAL</p>
+                <h2 id="session-title">Camera & live expressions</h2>
+                <p id="session-intro">
+                  Watch your camera feed and expression estimates update
+                  together.
+                </p>
+              </div>
+              <span id="capture-mode-badge" class="capture-mode-badge"
+                >CAMERA OFF</span
+              >
+            </div>
+            <div class="live-capture-grid">
+              <div class="live-camera-column">
+                <div id="camera-frame" class="camera-frame">
+                  <video
+                    id="camera-video"
+                    autoplay
+                    muted
+                    playsinline
+                    hidden
+                    aria-label="Live camera preview"
+                  ></video>
+                  <div id="camera-placeholder">
+                    <span data-icon="camera"></span
+                    ><strong id="camera-placeholder-title"
+                      >Your camera feed appears here</strong
+                    >
+                    <p id="camera-placeholder-description">
+                      Enable the camera below to see your live feed.
+                    </p>
+                  </div>
+                  <div class="scan-line" aria-hidden="true"></div>
+                  <span id="camera-status" class="camera-status" hidden></span>
+                  <div class="camera-corners" aria-hidden="true"></div>
+                </div>
+                <div class="capture-session-metrics">
+                  <div>
+                    <span>ELAPSED</span><strong id="live-elapsed">00:00</strong>
+                  </div>
+                  <div>
+                    <span>OBSERVED</span
+                    ><strong id="live-observations">0</strong>
+                  </div>
+                  <div>
+                    <span>SAVED</span><strong id="live-saved">0</strong>
+                  </div>
+                </div>
+                <div id="camera-consent">
+                  <p>
+                    Live analysis sends a frame to AWS about every five seconds.
+                    EmoTrack stores labels and timestamps, not images.
+                  </p>
+                  <label class="checkbox-label"
+                    ><input type="checkbox" id="consent-checkbox" />I agree to
+                    send camera frames to AWS for this session.</label
+                  >
+                </div>
+                <div class="capture-actions">
+                  <button class="button primary" id="camera-start" disabled>
+                    <span data-icon="camera"></span>Enable camera & start</button
+                  ><button class="button danger" id="camera-stop" hidden>
+                    Stop camera</button
+                  ><button class="button secondary" id="retry-save" hidden>
+                    Retry saving
+                  </button>
+                </div>
+              </div>
+              <div class="live-signal-column">
+                <div class="signal-status">
+                  <span id="live-signal-state">SESSION IDLE</span
+                  ><span class="signal-equalizer" aria-hidden="true"
+                    ><i></i><i></i><i></i><i></i><i></i
+                  ></span>
+                </div>
+                <div class="live-expression-row">
+                  <strong id="live-expression" aria-live="polite"
+                    >WAITING</strong
+                  ><span id="live-updated">No observations yet</span>
+                </div>
+                <div class="live-confidence-row">
+                  <span>MODEL CONFIDENCE</span
+                  ><strong id="live-confidence">—</strong>
+                </div>
+                <progress
+                  id="live-confidence-meter"
+                  class="confidence-meter"
+                  max="100"
+                  value="0"
+                  aria-label="Latest model confidence"
+                ></progress>
+                <div class="live-plot-heading">
+                  <h3>SESSION DISTRIBUTION</h3>
+                  <span>Updates with each observation</span>
+                </div>
+                <div id="live-bars" class="live-bars"></div>
+                <div class="live-plot-heading">
+                  <h3>EXPRESSION STREAM</h3>
+                  <span>Last 24 observations →</span>
+                </div>
+                <div id="live-stream" class="live-stream"></div>
+              </div>
+            </div>
+            <div class="session-result" id="session-result" role="status">
+              Ready when you are. Camera access starts only with your consent.
+            </div>
+            <div
+              id="camera-error"
+              class="notice error"
+              role="alert"
+              hidden
+            ></div>
+          </section>
+
+          <div
+            id="expression-ticker"
+            class="expression-ticker"
+            role="group"
+            aria-label="Select an expression to analyze"
+          ></div>
+          <div class="section-row">
+            <h2>PERIOD SNAPSHOT</h2>
+            <span id="period-caption" class="muted"
+              >Last 28 calendar days · includes today</span
+            >
+          </div>
+          <div class="metrics">
+            <article class="metric-card">
+              <div class="metric-label">
+                OBSERVATIONS <span data-icon="camera"></span>
+              </div>
+              <div class="metric-value" id="total-records">—</div>
+              <div class="metric-foot" id="record-comparison">
+                No previous period
+              </div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label">
+                DOMINANT EXPRESSION <span data-icon="trend"></span>
+              </div>
+              <div class="metric-value" id="top-emotion">—</div>
+              <div class="metric-foot" id="top-emotion-detail">
+                No observations
+              </div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label">
+                LABEL ENTROPY <span data-icon="grid"></span>
+              </div>
+              <div class="metric-value">
+                <span id="entropy-value">—</span
+                ><span class="metric-unit"> bits</span>
+              </div>
+              <div class="metric-foot">Shannon H · range 0–3 bits</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label">
+                DAY COVERAGE <span data-icon="clock"></span>
+              </div>
+              <div class="metric-value">
+                <span id="active-days">—</span
+                ><span class="metric-unit" id="active-days-unit"> / 28</span>
+              </div>
+              <div class="metric-foot">Calendar days with observations</div>
+            </article>
+          </div>
+          <div class="overview-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div class="instrument-heading">
+                  <span class="instrument-badge" id="instrument-badge">CA</span>
+                  <div>
+                    <h2>
+                      <span id="selected-expression">CALM</span>
+                      <span class="instrument-pair">/ EXPRESSION SHARE</span>
+                    </h2>
+                    <p id="instrument-source">
+                      AWS Rekognition labels · local timestamps
+                    </p>
+                  </div>
+                </div>
+                <span class="panel-tag">FREQUENCY</span>
+              </div>
+              <div class="chart-toolbar">
+                <div class="quote">
+                  <strong id="selected-share">—</strong
+                  ><span id="selected-change">—</span
+                  ><small>vs previous period</small>
+                </div>
+                <div class="segmented" aria-label="Chart date range">
+                  <button data-range="1" aria-pressed="false">1D</button
+                  ><button data-range="7" aria-pressed="false">7D</button
+                  ><button data-range="28" aria-pressed="true" class="selected">
+                    28D</button
+                  ><button data-range="90" aria-pressed="false">90D</button>
+                </div>
+              </div>
+              <div class="series-stats" id="series-statistics"></div>
+              <div id="overview-chart" class="chart terminal-chart"></div>
+              <div class="chart-legend">
+                <span class="legend-item"
+                  ><i class="selected-line"></i>Expression share</span
+                ><span class="legend-item"
+                  ><i class="volume-key"></i>Observation volume</span
+                ><span id="chart-period" class="chart-period"></span>
+              </div>
+              <details class="chart-data">
+                <summary>Inspect underlying data</summary>
+                <div id="overview-table" class="table-scroll"></div>
+              </details>
+            </article>
+            <article class="panel distribution-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Expression distribution</h2>
+                  <p id="distribution-caption">Share · Δ vs previous period</p>
+                </div>
+                <span class="panel-tag">8 LABELS</span>
+              </div>
+              <div id="distribution"></div>
+              <div class="distribution-footer">
+                Δ in percentage points. Direction is not a wellbeing rating.
+              </div>
+              <button
+                class="button secondary capture-secondary"
+                id="reflection-start"
+              >
+                <span data-icon="camera"></span>Open capture controls
+              </button>
+            </article>
+          </div>
+          <div class="bottom-grid">
+            <article class="panel observations-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Observation tape</h2>
+                  <p>Most recent records in the selected period</p>
+                </div>
+                <a href="#history" class="text-button">Full log</a>
+              </div>
+              <div class="table-scroll">
+                <table class="tape-table">
+                  <thead>
+                    <tr>
+                      <th>TIME</th>
+                      <th>EXPRESSION</th>
+                      <th>DATE</th>
+                      <th>SOURCE</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-list"></tbody>
+                </table>
+              </div>
+            </article>
+            <article class="panel statistics-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Statistical summary</h2>
+                  <p id="summary-expression">Selected expression</p>
+                </div>
+                <span data-icon="trend"></span>
+              </div>
+              <dl id="statistical-summary"></dl>
+              <details class="methodology">
+                <summary>Methodology & limitations</summary>
+                <p>
+                  Share = selected-label count ÷ all valid observations. Δ
+                  compares the current calendar window, including partial today,
+                  with the preceding equal-length window. Mean and standard
+                  deviation use nonempty time bins with equal weight; period
+                  share weights every observation. Entropy describes label
+                  diversity, not wellbeing. Repeated camera frames are
+                  correlated; these are descriptive statistics, not independent
+                  samples or clinical measurements.
+                </p>
+              </details>
+            </article>
+          </div>
+        </section>
+        <section id="trends-view" class="view" hidden>
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Distribution analysis</h2>
+                <p>Daily expression composition · normalized to 100%</p>
+              </div>
+              <label class="select-label"
+                >Period<select id="trends-range">
+                  <option value="7">Last 7 days</option>
+                  <option value="28" selected>Last 28 days</option>
+                  <option value="90">Last 90 days</option>
+                </select></label
+              >
+            </div>
+            <div id="trends-chart" class="chart"></div>
+            <div id="trends-legend" class="chart-legend"></div>
+            <details class="chart-data">
+              <summary>View chart as a table</summary>
+              <div id="trends-table" class="table-scroll"></div>
+            </details>
+          </article>
+          <div class="insight-note">
+            <span data-icon="leaf"></span>
+            <p>
+              Different days can have different numbers of observations. Each
+              bar shows a percentage of that day’s recorded expressions, not how
+              long you felt an emotion.
+            </p>
+          </div>
+        </section>
+        <section id="history-view" class="view" hidden>
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Observation log</h2>
+                <p id="history-count">Observations from your workspace.</p>
+              </div>
+              <label class="select-label"
+                >Expression<select id="history-filter">
+                  <option value="all">All expressions</option>
+                </select></label
+              >
+            </div>
+            <div class="table-scroll">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>Expression estimate</th>
+                    <th>Date</th>
+                    <th>Local time</th>
+                  </tr>
+                </thead>
+                <tbody id="history-rows"></tbody>
+              </table>
+            </div>
+            <div id="history-empty"></div>
+            <div class="pagination">
+              <span id="page-count"></span>
+              <div>
+                <button class="button secondary" id="previous-page">
+                  Previous</button
+                ><button class="button secondary" id="next-page">Next</button>
+              </div>
+            </div>
+          </article>
+        </section>
+        <section id="settings-view" class="view" hidden>
+          <div class="settings-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Your data, in your hands</h2>
+                  <p>Download a copy of every observation in this workspace.</p>
+                </div>
+              </div>
+              <div class="settings-content">
+                <p>
+                  Exports include the expression label and timestamp. Sample
+                  data exports are clearly named as examples.
+                </p>
+                <div class="button-row">
+                  <button class="button primary" id="export-csv">
+                    <span data-icon="download"></span>Download CSV</button
+                  ><button class="button secondary" id="export-json">
+                    Download JSON
+                  </button>
+                </div>
+                <p class="muted" id="export-count"></p>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading">
+                <h2>What gets shared</h2>
+                <span class="metric-icon sage" data-icon="shield"></span>
+              </div>
+              <div class="settings-content privacy-copy">
+                <p>
+                  <strong>You control the camera.</strong> It starts only after
+                  you agree and grant browser permission. Stopping a session
+                  releases the camera.
+                </p>
+                <p>
+                  <strong>Analysis uses AWS Rekognition.</strong> During a live
+                  session, a still frame is sent through your backend to AWS
+                  approximately every five seconds. AWS charges may apply.
+                </p>
+                <p>
+                  <strong
+                    >Only labels and timestamps are stored by EmoTrack.</strong
+                  >
+                  Camera images are not saved by this application. Your local
+                  backend stores observations in SQLite.
+                </p>
+              </div>
+            </article>
+            <article class="panel delete-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Clear this workspace</h2>
+                  <p>
+                    Remove recorded observations from the current workspace.
+                  </p>
+                </div>
+              </div>
+              <div class="settings-content">
+                <button class="button danger" id="clear-data">
+                  Clear observations
+                </button>
+                <p class="muted">
+                  You’ll be asked to confirm. This cannot be undone for live
+                  data.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <footer class="page-footer">
+          <span class="footer-mark">emotrack.</span>
+          <p>
+            Facial-expression estimates · descriptive analytics · not a clinical
+            measure
+          </p>
+          <button class="text-button" id="footer-about">Methodology</button>
+        </footer>
+      </main>
+    </div>
+    <dialog id="about-dialog" aria-labelledby="about-title">
+      <button
+        class="icon-button dialog-close"
+        data-close="about-dialog"
+        aria-label="Close explanation"
+      >
+        <span data-icon="close"></span></button
+      ><span class="metric-icon sage" data-icon="leaf"></span>
+      <h2 id="about-title">About the measurements</h2>
+      <p>
+        EmoTrack helps you explore the facial-expression labels estimated by AWS
+        Rekognition. A label is a model’s interpretation of a face in a single
+        frame, not a measurement of your inner emotional state.
+      </p>
+      <p>
+        The charts summarize recorded labels. They are not a diagnosis, a
+        wellbeing score, or clinical advice.
+      </p>
+      <p>
+        Sample mode uses generated observations and never accesses your camera,
+        AWS, or your real records. Live mode connects to the existing EmoTrack
+        backend on this origin.
+      </p>
+      <button class="button primary" data-close="about-dialog">Got it</button>
+    </dialog>
+    <dialog id="clear-dialog" aria-labelledby="clear-title">
+      <h2 id="clear-title">Clear all observations?</h2>
+      <p id="clear-description">
+        This permanently removes every observation from your local database.
+        Download an export first if you want to keep a copy.
+      </p>
+      <div class="dialog-actions">
+        <button class="button secondary" data-close="clear-dialog">
+          Keep observations</button
+        ><button class="button danger" id="confirm-clear">
+          Yes, clear observations
+        </button>
+      </div>
+    </dialog>
+    <noscript
+      ><p class="notice">
+        Please enable JavaScript to use EmoTrack’s interactive dashboard.
+      </p></noscript
+    >
+  </body>
+</html>
