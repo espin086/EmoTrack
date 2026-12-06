@@ -36,7 +36,10 @@
 The new browser interface is served by the existing FastAPI backend at `/app/`.
 The dark analytics terminal includes selectable expression tickers, share and volume
 charts, period comparisons, entropy, descriptive statistics, observation history,
-CSV/JSON exports, and browser-based camera sessions. A persistent theme toggle also
+CSV/JSON exports, and a visible live-camera panel. During capture, the panel shows
+the camera feed, latest expression and model confidence, elapsed time, observed/saved
+counts, animated session-distribution bars, and the last 24 expression observations.
+Session motion stops with capture and respects reduced-motion preferences. A persistent theme toggle also
 supports light mode. The original Streamlit apps remain available.
 
 ```bash
@@ -53,9 +56,9 @@ uses `data/emotions.db`. It does not import the standalone app's database automa
 Sample mode uses generated records in memory. It never requests camera access,
 contacts AWS, or writes to the real database. Reloading restores the sample data.
 Live capture requires configured AWS credentials with `rekognition:DetectFaces`
-permission and explicit consent in the session dialog. The browser sends one
-image through the backend to AWS approximately every five seconds. Stop, closing
-the dialog, navigating away, or hiding the tab releases the camera. A failed save
+permission and explicit consent in the dashboard camera panel. The browser sends one
+image through the backend to AWS approximately every five seconds after analysis
+and saving finish. Stop, navigating away, or hiding the tab releases the camera. A failed save
 can be retried while the tab remains open.
 
 Charts describe **facial-expression estimates**, not a person's self-reported

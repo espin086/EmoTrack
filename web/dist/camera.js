@@ -1,3 +1,10 @@
+import {
+  resetSession,
+  setSessionActive,
+  recordReading,
+  markSaved,
+  noFace,
+} from "./live-session.js";
 import { api } from "./api.js";
 import { emotions, normalizeEmotion } from "./data.js";
 const el = (id) => document.getElementById(id);
@@ -9,12 +16,14 @@ let stream,
   onRecord,
   sample = false,
   sampleIndex = 0,
-  generation = 0;
+  generation = 0,
+  available = true;
 const error = (message) => {
   el("camera-error").hidden = !message;
   el("camera-error").textContent = message;
 };
 function state(active) {
+  setSessionActive(active);
   el("camera-start").hidden = active;
   el("camera-stop").hidden = !active;
   el("camera-consent").hidden = active || sample;
@@ -25,7 +34,12 @@ function refreshRecovery() {
   if (running) return;
   el("retry-save").hidden = sample || !pending;
   el("camera-start").disabled =
-    !sample && (!el("consent-checkbox").checked || Boolean(pending));
+    !available ||
+    (!sample && (!el("consent-checkbox").checked || Boolean(pending)));
+}
+export function setCaptureAvailable(value) {
+  available = value;
+  refreshRecovery();
 }
 export function stopCamera() {
   generation++;
@@ -37,25 +51,27 @@ export function stopCamera() {
   el("camera-video").srcObject = null;
   el("camera-video").hidden = true;
   state(false);
-  el("camera-start").disabled =
-    !sample && (!el("consent-checkbox").checked || Boolean(pending));
+  refreshRecovery();
 }
 export function openSession(demo, callback) {
+  stopCamera();
   sample = demo;
+  resetSession(demo);
   onRecord = callback;
   sampleIndex = 0;
   el("session-dialog").classList.toggle("sample-session", demo);
   el("session-title").textContent = demo
-    ? "Try a sample session."
-    : "New capture session";
+    ? "Live expression simulator"
+    : "Camera & live expressions";
   el("session-intro").textContent = demo
-    ? "See how observations appear. This simulation uses no camera or AWS."
-    : "Explore your facial-expression patterns with a short camera session.";
+    ? "Preview the live dashboard. Sample mode uses no camera or AWS."
+    : "Your camera feed and expression estimates, side by side.";
   el("camera-start").textContent = demo
     ? "Run sample session"
-    : "Start camera session";
+    : "Enable camera & start";
+  el("camera-stop").textContent = demo ? "Stop simulation" : "Stop camera";
   el("consent-checkbox").checked = false;
-  el("camera-start").disabled = !demo;
+  refreshRecovery();
   el("session-result").textContent =
     !demo && pending
       ? "One observation has not been confirmed saved. Retry before starting another session."
@@ -63,7 +79,7 @@ export function openSession(demo, callback) {
   el("retry-save").hidden = demo || !pending;
   error("");
   state(false);
-  el("session-dialog").showModal();
+  refreshRecovery();
 }
 async function tick(token) {
   if (!running || token !== generation) return;
@@ -73,7 +89,10 @@ async function tick(token) {
       const emotion = ["CALM", "HAPPY", "CALM", "SURPRISED"][sampleIndex++ % 4];
       el("session-result").textContent =
         `Sample expression: ${emotions[emotion].label}. Added to sample workspace only.`;
-      onRecord({ timestamp: Date.now() / 1000, emotion });
+      const record = { timestamp: Date.now() / 1000, emotion };
+      recordReading(record);
+      markSaved(record);
+      onRecord(record);
     } else {
       const video = el("camera-video");
       const canvas = document.createElement("canvas");
@@ -100,16 +119,19 @@ async function tick(token) {
       }
       if (!running || token !== generation) return;
       const emotion = normalizeEmotion(result.emotion);
-      if (emotion === "NO FACE")
+      if (emotion === "NO FACE") {
+        noFace();
         el("session-result").textContent =
           "No face detected. Try facing the camera in even lighting.";
-      else if (emotions[emotion]) {
+      } else if (emotions[emotion]) {
         const saving = {
           record: { timestamp: Date.now() / 1000, emotion },
           callback: recordCallback,
         };
+        recordReading(saving.record, result.confidence);
         pending = saving;
         await api.save(saving.record);
+        markSaved(saving.record);
         saving.callback(saving.record);
         if (pending === saving) pending = null;
         refreshRecovery();
@@ -126,7 +148,7 @@ async function tick(token) {
   } catch (e) {
     if (token !== generation) {
       refreshRecovery();
-      if (pending && !sample && el("session-dialog").open) {
+      if (pending && !sample) {
         error(e.message);
         el("session-result").textContent =
           "The latest observation is kept in this tab. Retry saving before closing the page.";
@@ -135,8 +157,8 @@ async function tick(token) {
     }
     stopCamera();
     error(e.message);
-    el("retry-save").hidden = !pending;
-    el("camera-start").disabled = Boolean(pending);
+    el("retry-save").hidden = sample || !pending;
+    refreshRecovery();
     if (pending)
       el("session-result").textContent =
         "The latest observation is kept in this tab. Retry saving before closing the page.";
@@ -144,14 +166,23 @@ async function tick(token) {
 }
 export function setupCamera() {
   el("consent-checkbox").addEventListener("change", () => {
-    el("camera-start").disabled =
-      !el("consent-checkbox").checked || Boolean(pending);
+    refreshRecovery();
   });
   el("camera-start").addEventListener("click", async () => {
-    if (!sample && pending) return;
+    if (
+      !available ||
+      running ||
+      (!sample && (pending || !el("consent-checkbox").checked))
+    )
+      return;
     error("");
     el("camera-start").disabled = true;
     const token = ++generation;
+    resetSession(sample);
+    el("camera-stop").hidden = false;
+    el("capture-mode-badge").textContent = sample
+      ? "STARTING SAMPLE"
+      : "WAITING FOR CAMERA";
     try {
       if (!sample) {
         if (!navigator.mediaDevices?.getUserMedia)
@@ -163,7 +194,7 @@ export function setupCamera() {
           video: { width: 640, height: 480 },
           audio: false,
         });
-        if (token !== generation || !el("session-dialog").open) {
+        if (token !== generation) {
           acquired.getTracks().forEach((track) => track.stop());
           return;
         }
@@ -201,7 +232,9 @@ export function setupCamera() {
   });
   el("camera-stop").addEventListener("click", () => {
     stopCamera();
-    el("session-result").textContent = "Session stopped. Your camera is off.";
+    el("session-result").textContent = sample
+      ? "Simulation stopped. Session results remain below."
+      : "Session stopped. Your camera is off.";
   });
   el("retry-save").addEventListener("click", async () => {
     if (sample || !pending) return;
@@ -218,6 +251,7 @@ export function setupCamera() {
         )
       )
         await api.save(retrying.record);
+      markSaved(retrying.record);
       retrying.callback(retrying.record);
       if (pending === retrying) pending = null;
       if (sample || token !== generation) return;
@@ -225,15 +259,13 @@ export function setupCamera() {
       error("");
       el("session-result").textContent =
         "Observation saved. You can start another session.";
-      el("camera-start").disabled = !el("consent-checkbox").checked;
+      refreshRecovery();
     } catch (e) {
       if (!sample && token === generation) error(e.message);
     } finally {
       el("retry-save").disabled = false;
     }
   });
-  el("session-dialog").addEventListener("close", stopCamera);
-  el("session-dialog").addEventListener("cancel", stopCamera);
   window.addEventListener("pagehide", stopCamera);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopCamera();

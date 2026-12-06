@@ -2,7 +2,12 @@ import { api } from "./api.js";
 import { csv, demoRecords, emotions, normalizeRecords } from "./data.js";
 import { hydrateIcons } from "./icons.js";
 import { navigate, renderAll } from "./views.js";
-import { openSession, setupCamera, stopCamera } from "./camera.js";
+import {
+  openSession,
+  setupCamera,
+  stopCamera,
+  setCaptureAvailable,
+} from "./camera.js";
 const el = (id) => document.getElementById(id);
 const state = {
   demo: new URLSearchParams(location.search).get("demo") === "1",
@@ -46,6 +51,7 @@ function notice(message, isError = false, retry = false) {
   }
 }
 function controls() {
+  setCaptureAvailable(!loading && (state.demo || liveLoaded));
   [
     "start-session",
     "reflection-start",
@@ -88,6 +94,7 @@ async function load() {
 el("switch-mode").addEventListener("click", () => {
   stopCamera();
   state.demo = !state.demo;
+  configureCapture();
   state.page = 0;
   liveLoaded = false;
   state.records = [];
@@ -98,7 +105,7 @@ el("switch-mode").addEventListener("click", () => {
   history.replaceState(null, "", url);
   load();
 });
-function start() {
+function configureCapture() {
   const sessionDemo = state.demo;
   openSession(sessionDemo, (record) => {
     if (sessionDemo !== state.demo) return;
@@ -110,6 +117,15 @@ function start() {
     renderAll(state);
   });
 }
+function start() {
+  if (el("overview-view").hidden) {
+    history.replaceState(null, "", "#overview");
+    route();
+  }
+  el("session-dialog").scrollIntoView({ block: "start", behavior: "smooth" });
+  el("session-dialog").focus({ preventScroll: true });
+}
+configureCapture();
 el("start-session").addEventListener("click", start);
 el("reflection-start").addEventListener("click", start);
 document

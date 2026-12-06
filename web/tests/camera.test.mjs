@@ -26,6 +26,7 @@ async function environment({ media, encode, play, request } = {}) {
     videoWidth = 640;
     videoHeight = 480;
     classList = { toggle() {} };
+    dataset = {};
     addEventListener(name, callback) {
       this.listeners.set(name, callback);
     }
@@ -252,3 +253,92 @@ for (const succeeds of [true, false]) {
     assert.equal(env.el("retry-save").hidden, succeeds);
   });
 }
+
+test("inline capture publishes live readings and confirmed saved counts", async () => {
+  const env = await environment();
+  await env.live(() => {});
+  await env.el("camera-start").fire("click");
+  await settle();
+  assert.equal(env.el("live-expression").textContent, "CALM");
+  assert.equal(env.el("live-confidence").textContent, "80.0%");
+  assert.equal(env.el("live-confidence-meter").value, 80);
+  assert.equal(env.el("live-observations").textContent, "1");
+  assert.equal(env.el("live-saved").textContent, "1");
+  assert.equal(env.el("live-bar-CALM").value, 100);
+  assert.equal(env.el("session-dialog").dataset.running, "true");
+  env.camera.stopCamera();
+  assert.equal(env.el("session-dialog").dataset.running, "false");
+  assert.equal(env.el("camera-video").hidden, true);
+  assert.equal(env.el("live-expression").textContent, "CALM");
+});
+
+test("sample animation never invents model confidence and mode switch resets the signal", async () => {
+  const env = await environment();
+  env.camera.openSession(true, () => {});
+  await env.el("camera-start").fire("click");
+  await settle();
+  assert.equal(env.el("capture-mode-badge").textContent, "SAMPLE RUNNING");
+  assert.equal(env.el("live-confidence").textContent, "—");
+  assert.equal(env.el("live-observations").textContent, "1");
+  env.camera.openSession(false, () => {});
+  assert.equal(env.el("live-expression").textContent, "WAITING");
+  assert.equal(env.el("live-saved").textContent, "0");
+  assert.equal(env.el("capture-mode-badge").textContent, "CAMERA OFF");
+  assert.equal(env.el("camera-start").disabled, true);
+});
+
+test("no-face response clears the readout without recording an expression", async () => {
+  const env = await environment({
+    request: async () => Response.json({ emotion: "NO FACE", confidence: 0 }),
+  });
+  await env.live(() => {});
+  await env.el("camera-start").fire("click");
+  await settle();
+  env.camera.stopCamera();
+  assert.equal(env.el("live-expression").textContent, "NO FACE");
+  assert.equal(env.el("live-confidence").textContent, "—");
+  assert.equal(env.el("live-observations").textContent, "0");
+  assert.equal(
+    env.calls.filter((call) => call.path === "/emotions/batch").length,
+    0,
+  );
+});
+
+test("camera cannot start without consent or while workspace data is unavailable", async () => {
+  let permissionRequests = 0;
+  const env = await environment({
+    media: () => {
+      permissionRequests++;
+      throw new Error("unexpected camera");
+    },
+  });
+  env.camera.openSession(false, () => {});
+  await env.el("camera-start").fire("click");
+  assert.equal(permissionRequests, 0);
+  await env.live(() => {});
+  env.camera.setCaptureAvailable(false);
+  assert.equal(env.el("camera-start").disabled, true);
+  await env.el("camera-start").fire("click");
+  env.camera.stopCamera();
+  assert.equal(permissionRequests, 0);
+  assert.equal(env.el("camera-start").disabled, true);
+});
+
+test("save completion after Stop updates the same session without restarting motion", async () => {
+  const saving = deferred();
+  const env = await environment({
+    request: async (path) =>
+      path === "/detect-emotion"
+        ? Response.json({ emotion: "HAPPY", confidence: 92 })
+        : saving.promise,
+  });
+  await env.live(() => {});
+  await env.el("camera-start").fire("click");
+  await settle();
+  assert.equal(env.el("live-saved").textContent, "0");
+  env.camera.stopCamera();
+  saving.resolve(Response.json({ message: "saved" }));
+  await settle();
+  assert.equal(env.el("live-saved").textContent, "1");
+  assert.equal(env.el("session-dialog").dataset.running, "false");
+});

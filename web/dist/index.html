@@ -108,7 +108,7 @@
             </p>
           </div>
           <button class="button primary" id="start-session">
-            <span data-icon="plus"></span>Start capture
+            <span data-icon="plus"></span>Open live camera
           </button>
         </div>
         <div class="mode-banner" id="mode-banner">
@@ -129,6 +129,129 @@
           <p>Loading your observations…</p>
         </div>
         <section id="overview-view" class="view">
+          <section
+            id="session-dialog"
+            class="panel live-capture"
+            aria-labelledby="session-title"
+            tabindex="-1"
+            data-running="false"
+            data-sample="true"
+          >
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">LIVE CAPTURE / EXPRESSION SIGNAL</p>
+                <h2 id="session-title">Camera & live expressions</h2>
+                <p id="session-intro">
+                  Watch your camera feed and expression estimates update
+                  together.
+                </p>
+              </div>
+              <span id="capture-mode-badge" class="capture-mode-badge"
+                >CAMERA OFF</span
+              >
+            </div>
+            <div class="live-capture-grid">
+              <div class="live-camera-column">
+                <div id="camera-frame" class="camera-frame">
+                  <video
+                    id="camera-video"
+                    autoplay
+                    muted
+                    playsinline
+                    hidden
+                    aria-label="Live camera preview"
+                  ></video>
+                  <div id="camera-placeholder">
+                    <span data-icon="camera"></span
+                    ><strong id="camera-placeholder-title"
+                      >Your camera feed appears here</strong
+                    >
+                    <p id="camera-placeholder-description">
+                      Enable the camera below to see your live feed.
+                    </p>
+                  </div>
+                  <div class="scan-line" aria-hidden="true"></div>
+                  <span id="camera-status" class="camera-status" hidden></span>
+                  <div class="camera-corners" aria-hidden="true"></div>
+                </div>
+                <div class="capture-session-metrics">
+                  <div>
+                    <span>ELAPSED</span><strong id="live-elapsed">00:00</strong>
+                  </div>
+                  <div>
+                    <span>OBSERVED</span
+                    ><strong id="live-observations">0</strong>
+                  </div>
+                  <div>
+                    <span>SAVED</span><strong id="live-saved">0</strong>
+                  </div>
+                </div>
+                <div id="camera-consent">
+                  <p>
+                    Live analysis sends a frame to AWS about every five seconds.
+                    EmoTrack stores labels and timestamps, not images.
+                  </p>
+                  <label class="checkbox-label"
+                    ><input type="checkbox" id="consent-checkbox" />I agree to
+                    send camera frames to AWS for this session.</label
+                  >
+                </div>
+                <div class="capture-actions">
+                  <button class="button primary" id="camera-start" disabled>
+                    <span data-icon="camera"></span>Enable camera & start</button
+                  ><button class="button danger" id="camera-stop" hidden>
+                    Stop camera</button
+                  ><button class="button secondary" id="retry-save" hidden>
+                    Retry saving
+                  </button>
+                </div>
+              </div>
+              <div class="live-signal-column">
+                <div class="signal-status">
+                  <span id="live-signal-state">SESSION IDLE</span
+                  ><span class="signal-equalizer" aria-hidden="true"
+                    ><i></i><i></i><i></i><i></i><i></i
+                  ></span>
+                </div>
+                <div class="live-expression-row">
+                  <strong id="live-expression" aria-live="polite"
+                    >WAITING</strong
+                  ><span id="live-updated">No observations yet</span>
+                </div>
+                <div class="live-confidence-row">
+                  <span>MODEL CONFIDENCE</span
+                  ><strong id="live-confidence">—</strong>
+                </div>
+                <progress
+                  id="live-confidence-meter"
+                  class="confidence-meter"
+                  max="100"
+                  value="0"
+                  aria-label="Latest model confidence"
+                ></progress>
+                <div class="live-plot-heading">
+                  <h3>SESSION DISTRIBUTION</h3>
+                  <span>Updates with each observation</span>
+                </div>
+                <div id="live-bars" class="live-bars"></div>
+                <div class="live-plot-heading">
+                  <h3>EXPRESSION STREAM</h3>
+                  <span>Last 24 observations →</span>
+                </div>
+                <div id="live-stream" class="live-stream"></div>
+              </div>
+            </div>
+            <div class="session-result" id="session-result" role="status">
+              Ready when you are. Camera access starts only with your consent.
+            </div>
+            <div
+              id="camera-error"
+              class="notice error"
+              role="alert"
+              hidden
+            ></div>
+          </section>
+
           <div
             id="expression-ticker"
             class="expression-ticker"
@@ -441,54 +564,6 @@
         </footer>
       </main>
     </div>
-    <dialog id="session-dialog" aria-labelledby="session-title">
-      <button
-        class="icon-button dialog-close"
-        data-close="session-dialog"
-        aria-label="Close session"
-      >
-        <span data-icon="close"></span>
-      </button>
-      <p class="eyebrow">CAPTURE / SESSION</p>
-      <h2 id="session-title">New capture session</h2>
-      <p id="session-intro">
-        Explore your facial-expression patterns with a short camera session.
-      </p>
-      <div id="camera-frame" class="camera-frame">
-        <video id="camera-video" autoplay muted playsinline hidden></video>
-        <div id="camera-placeholder">
-          <span data-icon="camera"></span>
-          <p>Your camera is off</p>
-        </div>
-        <span id="camera-status" class="camera-status" hidden></span>
-      </div>
-      <div id="camera-consent">
-        <p>
-          When you start, camera frames will be sent to your local backend and
-          AWS Rekognition for expression analysis. EmoTrack saves labels and
-          timestamps, not images.
-        </p>
-        <label class="checkbox-label"
-          ><input type="checkbox" id="consent-checkbox" />I agree to send camera
-          frames to AWS for this session.</label
-        >
-      </div>
-      <div class="session-result" id="session-result" role="status">
-        Facial expressions don’t tell us exactly how you feel.
-      </div>
-      <div id="camera-error" class="notice error" role="alert" hidden></div>
-      <div class="dialog-actions">
-        <button class="button secondary" data-close="session-dialog">
-          Close</button
-        ><button class="button secondary" id="retry-save" hidden>
-          Retry saving</button
-        ><button class="button primary" id="camera-start" disabled>
-          Start camera session</button
-        ><button class="button primary" id="camera-stop" hidden>
-          Stop session
-        </button>
-      </div>
-    </dialog>
     <dialog id="about-dialog" aria-labelledby="about-title">
       <button
         class="icon-button dialog-close"
