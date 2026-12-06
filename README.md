@@ -31,6 +31,53 @@
 
 ## 🚀 What is EmoTrack?
 
+### Redesigned browser dashboard
+
+The new browser interface is served by the existing FastAPI backend at `/app/`.
+The dark analytics terminal includes selectable expression tickers, share and volume
+charts, period comparisons, entropy, descriptive statistics, observation history,
+CSV/JSON exports, and browser-based camera sessions. A persistent theme toggle also
+supports light mode. The original Streamlit apps remain available.
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+./start_web.sh
+```
+
+Open **http://127.0.0.1:8000/app/?demo=1** to explore the sample workspace, or
+**http://127.0.0.1:8000/app/** for your local data. Set `EMOTRACK_PORT` to use another
+port. `DB_PATH` selects an existing full-stack database; otherwise the launcher
+uses `data/emotions.db`. It does not import the standalone app's database automatically.
+
+Sample mode uses generated records in memory. It never requests camera access,
+contacts AWS, or writes to the real database. Reloading restores the sample data.
+Live capture requires configured AWS credentials with `rekognition:DetectFaces`
+permission and explicit consent in the session dialog. The browser sends one
+image through the backend to AWS approximately every five seconds. Stop, closing
+the dialog, navigating away, or hiding the tab releases the camera. A failed save
+can be retried while the tab remains open.
+
+Charts describe **facial-expression estimates**, not a person's self-reported
+emotions or a clinical assessment. Calendar periods and history use the browser's
+local timezone. The 1D view uses hourly bins; longer ranges use daily bins.
+Period share weights individual observations; mean and standard deviation weight
+nonempty bins equally. Comparisons include partial today versus the preceding
+equal-length calendar window. Missing periods show no invented delta. Every chart
+has an accessible data table. The backend is still a
+single-user service without authentication; the launcher binds to localhost.
+
+Frontend regression checks: `node --test web/tests/*.test.mjs`.
+Backend/UI checks: `pytest backend/test_app.py backend/test_web.py` with mocked AWS
+credentials, a test region, and `AWS_EC2_METADATA_DISABLED=true`.
+
+For a static sample-only preview: `python3 -m http.server 4173 --bind 127.0.0.1
+--directory web/dist`, then open `http://127.0.0.1:4173/?demo=1`. Live mode needs
+the FastAPI server above. The new browser UI currently runs from the repository
+checkout; the existing backend-only Docker image retains its API/Streamlit flow.
+
+---
+
 EmoTrack is a cutting-edge emotion analytics platform that combines **AI-powered facial recognition** with **beautiful data visualization** to help you understand your emotional patterns over time.
 
 Built for researchers, therapists, wellness coaches, and anyone interested in emotional intelligence, EmoTrack provides real-time emotion detection with comprehensive analytics dashboards.
@@ -39,7 +86,7 @@ Built for researchers, therapists, wellness coaches, and anyone interested in em
 
 🎥 **Real-Time Emotion Detection**
 - Live webcam feed with instant emotion recognition
-- Powered by AWS Rekognition for 99% accuracy
+- Facial-expression estimates powered by AWS Rekognition; accuracy is not clinically validated
 - Frame sampling optimization (reduced API costs by 24x)
 
 📊 **Beautiful Analytics Dashboards**

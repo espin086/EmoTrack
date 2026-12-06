@@ -24,6 +24,8 @@ data/
 build/
 develop-eggs/
 dist/
+!web/dist/
+!web/dist/**
 downloads/
 eggs/
 .eggs/
