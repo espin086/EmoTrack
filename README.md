@@ -1,91 +1,91 @@
-<div align="center">
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="EmoTrack: see how your facial expressions change over time" width="100%">
+</p>
 
-# `emotrack.`
+**See which facial expressions your camera picks up and how they shift across days and weeks, with every record kept on your own computer.**
 
-**An expression analytics terminal. A live signal. A clearer record.**
+[![CI](https://github.com/espin086/EmoTrack/actions/workflows/python_application.yml/badge.svg)](https://github.com/espin086/EmoTrack/actions/workflows/python_application.yml)
 
-<kbd>DARK TERMINAL</kbd> &nbsp; <kbd>LIVE CAPTURE</kbd> &nbsp; <kbd>LOCAL SQLITE</kbd> &nbsp; <kbd>CSV / JSON</kbd>
+## Why it matters
 
-[Live preview](#live-preview) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Development](#development)
+One expression reading says little. A week of them shows a pattern, but nobody keeps a week of video, and
+a spreadsheet of labels is hard to read. EmoTrack saves only a label and a timestamp for each reading
+(never the image) and turns them into shares, period-over-period change and a diversity score across
+eight labels. The records stay in a SQLite file on your machine, and you can export them as CSV or JSON.
+The labels describe facial expressions only. They are not a wellbeing score or a clinical assessment.
 
-</div>
+## What you can do with it
 
-[![EmoTrack terminal cover featuring the creator in the camera pane, with the demo expression labeled HAPPY.](docs/media/emotrack-terminal-cover.png)](https://www.youtube.com/watch?v=jj4j2264Nxw)
+| You want to | EmoTrack gives you |
+|---|---|
+| Try it with no camera and no cloud account | A sample mode that generates observations in your browser, with nothing saved and no camera or AWS call |
+| Watch a session as it happens | A live panel with the camera preview, current label, elapsed time, a running distribution and the last 24 observations |
+| See how your expressions change over time | Share and volume charts over 1, 7, 28 or 90 days, compared with the previous equal-length period |
+| Read the numbers behind a chart | High, low, mean, standard deviation, entropy and coverage for the window, plus inspectable data tables |
+| Look up any past reading | A filterable, paginated log of timestamped records |
+| Keep your data | Local SQLite storage, CSV and JSON export, and a delete-all endpoint that needs an explicit confirm flag |
 
-<p align="center"><sub>Edited cover using the original demo photo. The HAPPY label is illustrative; this is not a new model reading. Click to watch the original video.</sub></p>
+## See it in action
 
-```text
-EMOTRACK / EXPRESSION ANALYTICS
-────────────────────────────────────────────────────────────
-CAPTURE     Camera preview · expression label · confidence
-WATCH       Session timer · animated bars · observation stream
-EXPLORE     Share + volume · period comparisons · distribution
-KEEP        Local records · filtered history · CSV / JSON
-────────────────────────────────────────────────────────────
-```
-
-EmoTrack turns recorded facial-expression estimates into a dark, trading-terminal-style
-workspace. Watch a capture session unfold, select a label to inspect its history, and
-compare frequencies across time. Sample mode lets you explore the interface without a
-camera or AWS account.
-
-## `LIVE PREVIEW`
+A real recording of the sample session. It shows the timer, changing labels, animated distribution bars and incoming points. No camera or AWS call was involved, so confidence stays blank because no model ran.
 
 ![Animated recording of EmoTrack's sample session: the expression label, elapsed time, session distribution, and observation stream update together.](docs/media/emotrack-live-demo.gif)
 
-**A real recording of the app running generated sample observations.** The 32-second
-loop shows the timer, changing labels, animated distribution bars, and incoming points.
-Sample mode never opens your camera, calls AWS, or writes to the real database. Its
-confidence display stays blank because no model ran.
-
-[View the static live-session screenshot](docs/screenshots/emotrack-live-session.jpg)
-if you prefer a still image. The app itself respects reduced-motion preferences;
-GitHub's image viewer controls GIF playback.
-
-| During a session | What you see |
-| :--- | :--- |
-| **Camera feed** | A visible preview beside the latest expression estimate. |
-| **Live readout** | The current label and, during real analysis, model confidence. |
-| **Session counters** | Elapsed time, observations received, and saves confirmed. |
-| **Distribution** | Bars showing each label's share of the current session. |
-| **Expression stream** | The last 24 observations, with each label on its own row. |
-| **Activity** | A pulsing status indicator, scan line, and arriving points while capture runs. |
-
-## `SCREENSHOTS`
-
-### Live capture
-
 [![Dark EmoTrack dashboard with the live expression simulator and session analytics.](docs/screenshots/emotrack-live-session.jpg)](docs/screenshots/emotrack-live-session.jpg)
 
-<details>
-<summary><strong>Full desktop terminal and mobile layout</strong></summary>
+[Full desktop view](docs/screenshots/emotrack-terminal-desktop.jpg) and
+[mobile view](docs/screenshots/emotrack-terminal-mobile.jpg). All screenshots use sample data.
+[Watch the original demo video](https://www.youtube.com/watch?v=jj4j2264Nxw).
 
-<table>
-<tr><th>DESKTOP / ANALYTICS</th><th>MOBILE / ANALYTICS</th></tr>
-<tr>
-<td width="74%" valign="top"><a href="docs/screenshots/emotrack-terminal-desktop.jpg"><img src="docs/screenshots/emotrack-terminal-desktop.jpg" alt="Full desktop EmoTrack terminal, including live capture, expression tickers, share and volume charts, observation tape, and statistics." width="900"></a></td>
-<td width="26%" valign="top"><a href="docs/screenshots/emotrack-terminal-mobile.jpg"><img src="docs/screenshots/emotrack-terminal-mobile.jpg" alt="EmoTrack at 375 pixels wide, with the live camera panel and analytics stacked for mobile." width="320"></a></td>
-</tr>
-</table>
+## Get started
 
-Click either image for its full-resolution version. All screenshots use sample data.
+```bash
+git clone https://github.com/espin086/EmoTrack.git
+cd EmoTrack
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements.txt
+./start_web.sh
+```
 
-</details>
+Open <http://127.0.0.1:8000/app/?demo=1> and select **Run sample session**. To use your camera, see
+[Connect your camera](#connect-your-camera) under For developers.
 
-### Statistical workspace
+## How it works
 
-| Panel | Measurement |
-| :--- | :--- |
-| **Expression tickers** | Select among eight labels; see share and period-over-period change. |
-| **Share + volume chart** | Expression frequency over time, with observation counts underneath. |
-| **Period snapshot** | Total observations, dominant label, Shannon entropy, and active-day coverage. |
-| **Statistical summary** | High, low, mean, standard deviation, previous-period share, and coverage. |
-| **Observation tape** | Recent timestamped records; open the full log to filter and paginate. |
-| **Time windows** | `1D` / `7D` / `28D` / `90D`, with inspectable data tables. |
+The browser sends a JPEG frame, after you consent, to a local FastAPI backend. The backend asks AWS
+Rekognition for an expression label and confidence, the live panel shows it, and the label and timestamp
+go into SQLite. History, charts and exports read from that file. The browser app is plain JavaScript and
+SVG served by the backend at `/app/`, with no frontend build step.
 
-## `QUICK START`
+```mermaid
+flowchart LR
+  A[Browser camera] -->|JPEG frame, after consent| B[FastAPI backend]
+  B -->|label + confidence| C[AWS Rekognition]
+  C --> B
+  B --> D[Live panel]
+  B --> E[(SQLite)]
+  E --> F[History, charts, CSV / JSON export]
+```
 
-### Explore the terminal
+**Built with**
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Amazon Web Services](https://img.shields.io/badge/AWS_Rekognition-232F3E?logo=amazonwebservices&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
+## Status and roadmap
+
+In use, single-user, and local only. The backend has no authentication and is not set up for public
+exposure. The browser terminal is the current interface; the original Streamlit apps still work. Open
+work is tracked in [issues](https://github.com/espin086/EmoTrack/issues). The repository has no LICENSE
+file yet (see the notice under For developers).
+
+## For developers
+
+### Install and run
 
 Use Python 3.11 and a Bash-compatible shell for the local launcher.
 
@@ -115,7 +115,7 @@ EMOTRACK_PORT=8007 ./start_web.sh
 ```
 
 <details>
-<summary><strong>Preview only — no backend dependencies</strong></summary>
+<summary><strong>Preview only, no backend dependencies</strong></summary>
 
 From the repository root:
 
@@ -142,17 +142,7 @@ seconds after analysis and saving finish before capturing again. AWS charges may
 apply. Stopping, leaving the analytics view, or hiding the browser tab releases
 the camera. Unconfirmed saves can be retried while the tab stays open.
 
-## `HOW IT WORKS`
-
-```text
-BROWSER CAMERA
-      │  JPEG frame, after consent
-      ▼
-FASTAPI ───► AWS REKOGNITION
-      │  estimated label + confidence
-      ▼
-LIVE PANEL ───► SQLITE ───► HISTORY / CHARTS / EXPORTS
-```
+### Stack
 
 The browser interface is served at `/app/` by the existing FastAPI backend.
 It uses native JavaScript modules, CSS, and SVG charts; no frontend build step is
@@ -165,6 +155,17 @@ required. The backend stores observations in SQLite and retains the existing API
 | Expression analysis | AWS Rekognition through Boto3 |
 | Storage | SQLite; CSV and JSON exports |
 | Existing interfaces | Standalone Streamlit and separate Streamlit frontend |
+
+### Statistical workspace
+
+| Panel | Measurement |
+| :--- | :--- |
+| **Expression tickers** | Select among eight labels; see share and period-over-period change. |
+| **Share + volume chart** | Expression frequency over time, with observation counts underneath. |
+| **Period snapshot** | Total observations, dominant label, Shannon entropy, and active-day coverage. |
+| **Statistical summary** | High, low, mean, standard deviation, previous-period share, and coverage. |
+| **Observation tape** | Recent timestamped records; open the full log to filter and paginate. |
+| **Time windows** | `1D` / `7D` / `28D` / `90D`, with inspectable data tables. |
 
 ### What the numbers mean
 
@@ -204,8 +205,7 @@ without authentication and is not configured for public exposure.
 The browser launcher does not automatically import the standalone database. Use
 `DB_PATH` to select the database you intend to open.
 
-<details>
-<summary><strong>API reference</strong></summary>
+### API reference
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
@@ -219,10 +219,7 @@ The browser launcher does not automatically import the standalone database. Use
 
 Interactive documentation is available at `/docs` on the local backend.
 
-</details>
-
-<details>
-<summary><strong>Existing Streamlit and Docker entry points</strong></summary>
+### Streamlit and Docker entry points
 
 The original interfaces remain available. Install their dependencies before using
 these commands:
@@ -240,10 +237,6 @@ Streamlit frontend, use `make dev`. For the existing containerized stack, use
 The current backend-only Docker build does not bundle `web/dist`; run the new terminal
 from the repository checkout. Server-side camera access in the older Streamlit
 interfaces has different host/container requirements from browser capture.
-
-</details>
-
-## `DEVELOPMENT`
 
 ### Checks
 
@@ -310,10 +303,11 @@ Open an [issue](https://github.com/espin086/EmoTrack/issues) or a pull request w
 reproduction, a focused change, and relevant checks. Include screenshots for visual
 changes and keep credentials and real observation databases out of commits.
 
-<details>
-<summary><strong>License notice</strong></summary>
+### License notice
 
-```
+The source carries an MIT notice, but the repository has no LICENSE file yet.
+
+```text
 MIT License
 
 Copyright (c) 2025 EmoTrack Contributors
@@ -329,16 +323,6 @@ The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 ```
 
-</details>
-
 ---
 
-<div align="center">
-
-`emotrack. / capture · observe · explore`
-
-[Original demo](https://www.youtube.com/watch?v=jj4j2264Nxw) · [Report an issue](https://github.com/espin086/EmoTrack/issues) · [Support the project](https://buymeacoffee.com/jjespinozag)
-
-<sub>Built with FastAPI, AWS Rekognition, SQLite, and the browser platform. Original interfaces built with Streamlit and OpenCV.</sub>
-
-</div>
+[Report an issue](https://github.com/espin086/EmoTrack/issues) · [Support the project](https://buymeacoffee.com/jjespinozag)
