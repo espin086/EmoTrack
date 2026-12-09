@@ -2,7 +2,7 @@
   <img src="docs/assets/banner.svg" alt="EmoTrack: see how your facial expressions change over time" width="100%">
 </p>
 
-**See which facial expressions your camera picks up and how they shift across days and weeks, with every record kept on your own computer.**
+**See which facial expressions your camera picks up and how they shift across days and weeks. Camera frames go to AWS for analysis; the labels and timestamps stay on your computer.**
 
 [![CI](https://github.com/espin086/EmoTrack/actions/workflows/python_application.yml/badge.svg)](https://github.com/espin086/EmoTrack/actions/workflows/python_application.yml)
 
@@ -11,7 +11,7 @@
 One expression reading says little. A week of them shows a pattern, but nobody keeps a week of video, and
 a spreadsheet of labels is hard to read. EmoTrack saves only a label and a timestamp for each reading
 (never the image) and turns them into shares, period-over-period change and a diversity score across
-eight labels. The records stay in a SQLite file on your machine, and you can export them as CSV or JSON.
+eight labels. Each camera frame is sent to AWS Rekognition to get the label and is not stored by EmoTrack. The records stay in a SQLite file on your machine, and you can export them as CSV or JSON.
 The labels describe facial expressions only. They are not a wellbeing score or a clinical assessment.
 
 ## What you can do with it
@@ -34,7 +34,7 @@ A real recording of the sample session. It shows the timer, changing labels, ani
 [![Dark EmoTrack dashboard with the live expression simulator and session analytics.](docs/screenshots/emotrack-live-session.jpg)](docs/screenshots/emotrack-live-session.jpg)
 
 [Full desktop view](docs/screenshots/emotrack-terminal-desktop.jpg) and
-[mobile view](docs/screenshots/emotrack-terminal-mobile.jpg). All screenshots use sample data.
+[mobile view](docs/screenshots/emotrack-terminal-mobile.jpg). All screenshots use sample data. The app respects reduced-motion preferences; GitHub controls GIF playback.
 [Watch the original demo video](https://www.youtube.com/watch?v=jj4j2264Nxw).
 
 ## Get started
@@ -78,28 +78,18 @@ flowchart LR
 
 ## Status and roadmap
 
-In use, single-user, and local only. The backend has no authentication and is not set up for public
+In use, single-user, and run on your own computer. The backend has no authentication and is not set up for public
 exposure. The browser terminal is the current interface; the original Streamlit apps still work. Open
 work is tracked in [issues](https://github.com/espin086/EmoTrack/issues). The repository has no LICENSE
-file yet (see the notice under For developers).
+file yet (see the notice under For developers). Planned: an on-device version for the Mac App Store, tracked in
+[issue #13](https://github.com/espin086/EmoTrack/issues/13).
 
 ## For developers
 
 ### Install and run
 
-Use Python 3.11 and a Bash-compatible shell for the local launcher.
-
-```bash
-git clone https://github.com/espin086/EmoTrack.git
-cd EmoTrack
-
-python3.11 -m venv .venv
-.venv/bin/python -m pip install -r backend/requirements.txt
-./start_web.sh
-```
-
-Open **[the sample workspace](http://127.0.0.1:8000/app/?demo=1)** and select
-**Run sample session** to watch the live panel animate.
+Use Python 3.11 and a Bash-compatible shell for the local launcher. The Docker image uses 3.11; the CI
+workflow currently runs 3.10. The install commands are under [Get started](#get-started).
 
 | Workspace | Address |
 | :--- | :--- |
@@ -284,7 +274,7 @@ frontend/          Existing Streamlit frontend
 EmoTrack.py        Existing standalone application
 start_web.sh       Local terminal launcher
 pyproject.toml     Black and isort configuration
-docs/media/        Edited README cover and recorded demo loop
+docs/media/        Recorded demo loop; edited cover kept for sharing (see ASSETS.md)
 docs/screenshots/  Full-size desktop, mobile, and live-session captures
 ```
 
